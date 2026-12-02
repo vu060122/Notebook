@@ -1,0 +1,1845 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>KYH小天地</title>
+  <!-- iOS Web App 主畫面設定與桌面圖示 -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="KYH小天地" />
+  <meta name="theme-color" content="#F7F6F3" />
+  <link id="apple-touch-icon" rel="apple-touch-icon" sizes="180x180" href="" />
+  <link id="favicon-icon" rel="icon" type="image/png" href="" />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Noto Sans TC -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #E8EEF5;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    .custom-scroll::-webkit-scrollbar {
+      width: 5px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.4);
+      border-radius: 9999px;
+    }
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .animate-card {
+      animation: fadeSlideUp 0.22s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="text-slate-800 antialiased selection:bg-blue-100 selection:text-blue-900">
+
+  <!-- 主應用程式容器 -->
+  <div id="app" class="max-w-2xl mx-auto h-[100dvh] flex flex-col bg-[#F4F7FB] shadow-2xl relative overflow-hidden sm:border-x sm:border-slate-200/80">
+
+    <!-- 1. 頂部導覽列 -->
+    <header class="bg-white/95 backdrop-blur-md border-b border-slate-200/80 px-4 py-3 flex items-center justify-between z-20 shrink-0">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-2xl bg-[#F7F6F3] border border-slate-200/90 text-[#5C8680] flex items-center justify-center font-bold text-xs shadow-2xs shrink-0">
+          KYH
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5">
+            <h1 id="workspace-title" class="font-bold text-slate-800 text-base sm:text-lg truncate">KYH小天地</h1>
+            <button type="button" onclick="openTitleModal()" title="修改筆記本名稱" class="p-1 text-slate-400 hover:text-slate-600 rounded-lg transition">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
+            </button>
+            <span id="sync-badge" class="text-[10px] font-medium px-1.5 py-0.5 rounded-md bg-emerald-50 text-emerald-700 shrink-0">已保存</span>
+          </div>
+          <p class="text-[11px] text-slate-400 truncate" id="stats-subtitle">網址 · 相簿 · 記事 · 帳密一站整理</p>
+        </div>
+      </div>
+
+      <!-- 右側功能按鈕 -->
+      <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
+        <button type="button" onclick="toggleSearchBar()" id="search-toggle-btn" title="搜尋關鍵字" class="p-2 rounded-xl text-slate-600 hover:bg-slate-100 active:bg-slate-200 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+        </button>
+        <button type="button" onclick="openIosIconModal()" title="iOS 桌面圖示" class="p-2 rounded-xl text-slate-600 hover:bg-slate-100 active:bg-slate-200 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+        </button>
+        <button type="button" onclick="openBackupModal()" title="匯出與備份" class="p-2 rounded-xl text-slate-600 hover:bg-slate-100 active:bg-slate-200 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+        </button>
+        <button type="button" onclick="openCreateModal('link')" class="ml-0.5 bg-[#5C8680] hover:bg-[#4B706B] active:scale-95 text-white text-xs sm:text-sm font-semibold px-3 py-2 rounded-xl shadow-sm flex items-center gap-1 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+          <span>新增</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- 2. 搜尋列（可展開/收合） -->
+    <div id="search-bar-container" class="hidden bg-white border-b border-slate-200 px-4 py-2.5 z-10 shrink-0">
+      <div class="relative flex items-center">
+        <svg class="w-4 h-4 text-slate-400 absolute left-3.5 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+        <input id="search-input" type="text" oninput="handleSearch(this.value)" placeholder="搜尋標題、網址、備註、標籤或帳號..." class="w-full bg-slate-100 text-sm text-slate-800 placeholder-slate-400 pl-10 pr-9 py-2 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#5C8680]/30 focus:bg-white transition" />
+        <button type="button" id="clear-search-btn" onclick="clearSearch()" class="hidden absolute right-2.5 p-1 text-slate-400 hover:text-slate-600">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- 3. 置頂公告橫幅 -->
+    <div id="announcement-wrapper" class="px-3 pt-2.5 shrink-0 z-10">
+      <div class="bg-white/95 border border-slate-200/90 rounded-2xl shadow-2xs overflow-hidden transition-all">
+        <div class="px-3.5 py-2.5 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5 min-w-0 flex-1 cursor-pointer" onclick="toggleAnnouncementCollapse()">
+            <span class="w-7 h-7 rounded-xl bg-[#EEF5F4] text-[#5C8680] flex items-center justify-center shrink-0">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z"/></svg>
+            </span>
+            <p id="announcement-text" class="text-xs sm:text-sm font-medium text-slate-700 truncate">
+              重要備忘：定期追蹤檢查報告、保單理賠摘要與日常好文收藏皆已分類整理於下方
+            </p>
+          </div>
+          <div class="flex items-center gap-1 shrink-0">
+            <button type="button" onclick="openAnnouncementModal()" title="編輯置頂公告" class="p-1.5 text-slate-400 hover:text-[#5C8680] hover:bg-slate-100 rounded-lg transition">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
+            </button>
+            <button type="button" onclick="toggleAnnouncementCollapse()" title="展開/收合" class="p-1.5 text-slate-400 hover:text-slate-600 rounded-lg transition">
+              <svg id="announcement-chevron" class="w-4 h-4 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+            </button>
+          </div>
+        </div>
+        <div id="announcement-expanded" class="hidden px-4 pb-3 pt-1 border-t border-slate-100 bg-slate-50/70 text-xs sm:text-sm text-slate-600 leading-relaxed whitespace-pre-line"></div>
+      </div>
+    </div>
+
+    <!-- 4. 分類頁籤（全部 / 網址 / 相簿 / 記事 / 帳密） -->
+    <nav class="px-3 pt-2.5 pb-1 shrink-0">
+      <div class="bg-slate-200/70 p-1 rounded-2xl grid grid-cols-5 gap-1 text-xs sm:text-sm font-medium" id="category-tabs">
+        <button type="button" data-tab="all" onclick="switchTab('all')" class="tab-btn py-2 px-1 rounded-xl text-center transition bg-white text-[#5C8680] font-semibold shadow-2xs">
+          全部 <span id="count-all" class="text-[10px] opacity-75">0</span>
+        </button>
+        <button type="button" data-tab="link" onclick="switchTab('link')" class="tab-btn py-2 px-1 rounded-xl text-center transition text-slate-600 hover:text-slate-900">
+          網址 <span id="count-link" class="text-[10px] opacity-75">0</span>
+        </button>
+        <button type="button" data-tab="album" onclick="switchTab('album')" class="tab-btn py-2 px-1 rounded-xl text-center transition text-slate-600 hover:text-slate-900">
+          相簿 <span id="count-album" class="text-[10px] opacity-75">0</span>
+        </button>
+        <button type="button" data-tab="note" onclick="switchTab('note')" class="tab-btn py-2 px-1 rounded-xl text-center transition text-slate-600 hover:text-slate-900">
+          記事 <span id="count-note" class="text-[10px] opacity-75">0</span>
+        </button>
+        <button type="button" data-tab="password" onclick="switchTab('password')" class="tab-btn py-2 px-1 rounded-xl text-center transition text-slate-600 hover:text-slate-900">
+          帳密 <span id="count-password" class="text-[10px] opacity-75">0</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- 5. 標籤快速篩選列 -->
+    <div class="px-3 py-1.5 flex items-center gap-1.5 overflow-x-auto no-scrollbar shrink-0" id="tag-filter-bar"></div>
+
+    <!-- 6. 主內容捲動區 -->
+    <main id="feed-container" class="flex-1 overflow-y-auto custom-scroll px-3 pt-1 pb-6 space-y-3"></main>
+
+    <!-- 7. 底部 LINE 風格快速輸入列 -->
+    <footer class="bg-white border-t border-slate-200/90 px-3 py-2.5 shrink-0 z-20 shadow-[0_-4px_16px_rgba(15,23,42,0.04)]">
+      <div id="quick-meta-bar" class="hidden pb-2 mb-2 border-b border-slate-100 space-y-2">
+        <div class="flex items-center gap-2">
+          <input id="quick-note-input" type="text" placeholder="幫這筆資料加個標題或備註（例：滷肉食譜、電視AI）" class="flex-1 bg-slate-100/90 text-xs sm:text-sm px-3 py-1.5 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#5C8680]/30 focus:bg-white" />
+          <select id="quick-tag-select" class="bg-slate-100/90 text-xs sm:text-sm text-slate-700 px-2.5 py-1.5 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#5C8680]/30">
+            <option value="生活">標籤：生活</option>
+            <option value="醫療">標籤：醫療</option>
+            <option value="保險">標籤：保險</option>
+            <option value="食譜">標籤：食譜</option>
+            <option value="3C科技">標籤：3C科技</option>
+            <option value="保養">標籤：保養</option>
+            <option value="靈感">標籤：靈感</option>
+          </select>
+        </div>
+        <div id="quick-image-preview" class="hidden flex items-center gap-2 overflow-x-auto no-scrollbar pt-0.5"></div>
+      </div>
+
+      <div class="flex items-end gap-2">
+        <label title="附加照片" class="p-2.5 rounded-2xl text-slate-500 hover:text-[#5C8680] hover:bg-slate-100 active:bg-slate-200 cursor-pointer transition shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+          <input id="quick-file-input" type="file" accept="image/*" multiple class="hidden" onchange="handleQuickFiles(event)" />
+        </label>
+
+        <div class="flex-1 bg-slate-100 rounded-2xl px-3.5 py-2 flex items-center focus-within:bg-white focus-within:ring-2 focus-within:ring-[#5C8680]/30 border border-transparent focus-within:border-[#5C8680]/30 transition">
+          <textarea id="quick-main-input" rows="1" onfocus="expandQuickBar()" oninput="autoResizeTextarea(this)" placeholder="貼上網址、隨手記事，或點左方傳照片..." class="w-full bg-transparent text-sm text-slate-800 placeholder-slate-400 resize-none focus:outline-none max-h-24 leading-5"></textarea>
+        </div>
+
+        <button type="button" onclick="submitQuickEntry()" title="傳送儲存" class="p-2.5 rounded-2xl bg-[#5C8680] hover:bg-[#4B706B] active:scale-95 text-white shadow-2xs transition shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </button>
+      </div>
+    </footer>
+
+  </div>
+
+  <!-- ==================== 彈出視窗（Modals） ==================== -->
+
+  <!-- 1. 新增 / 編輯完整項目 Modal -->
+  <div id="entry-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[90dvh] animate-card">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+        <h2 id="entry-modal-title" class="font-bold text-base sm:text-lg text-slate-800">新增資料</h2>
+        <button type="button" onclick="closeModal('entry-modal')" class="p-1.5 rounded-xl text-slate-400 hover:bg-slate-100 hover:text-slate-600">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div id="modal-type-selector" class="px-5 pt-3">
+        <div class="grid grid-cols-4 gap-1.5 bg-slate-100 p-1 rounded-2xl text-xs font-semibold">
+          <button type="button" onclick="setModalType('link')" data-mtype="link" class="mtype-btn py-2 rounded-xl bg-white text-[#5C8680] shadow-2xs transition">🔗 網址</button>
+          <button type="button" onclick="setModalType('album')" data-mtype="album" class="mtype-btn py-2 rounded-xl text-slate-600 transition">🖼️ 相簿</button>
+          <button type="button" onclick="setModalType('note')" data-mtype="note" class="mtype-btn py-2 rounded-xl text-slate-600 transition">📝 記事</button>
+          <button type="button" onclick="setModalType('password')" data-mtype="password" class="mtype-btn py-2 rounded-xl text-slate-600 transition">🔐 帳密</button>
+        </div>
+      </div>
+
+      <form id="entry-form" onsubmit="saveEntryForm(event)" class="p-5 overflow-y-auto custom-scroll space-y-4">
+        <input type="hidden" id="edit-item-id" />
+        <input type="hidden" id="form-item-type" value="link" />
+
+        <div>
+          <label id="label-title" class="block text-xs font-semibold text-slate-600 mb-1.5">標題 / 關鍵字（方便日後一眼找到）</label>
+          <input id="form-title" type="text" required placeholder="例：家常滷肉做法、電視 AI 教學" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#5C8680]/30 focus:bg-white" />
+        </div>
+
+        <div id="field-url">
+          <label id="label-url" class="block text-xs font-semibold text-slate-600 mb-1.5">網址連結 (URL)</label>
+          <input id="form-url" type="text" placeholder="https://..." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#5C8680]/30 focus:bg-white" />
+        </div>
+
+        <div id="field-credentials" class="hidden space-y-3 bg-amber-50/60 border border-amber-200/70 p-3.5 rounded-2xl">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">帳號 / Email / 身分證字號</label>
+            <input id="form-account" type="text" placeholder="輸入登入帳號" class="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400/40" />
+          </div>
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label class="text-xs font-semibold text-slate-700">密碼</label>
+              <button type="button" onclick="generateStrongPassword()" class="text-[11px] font-medium text-[#5C8680] hover:underline">🎲 產生安全密碼</button>
+            </div>
+            <input id="form-password" type="text" placeholder="輸入密碼" class="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-amber-400/40" />
+          </div>
+        </div>
+
+        <div id="field-content">
+          <label id="label-content" class="block text-xs font-semibold text-slate-600 mb-1.5">詳細內容 / 備註說明</label>
+          <textarea id="form-content" rows="4" placeholder="貼上文章重點、心得或補充說明..." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#5C8680]/30 focus:bg-white leading-relaxed"></textarea>
+        </div>
+
+        <div id="field-images" class="hidden">
+          <div class="flex items-center justify-between mb-1.5">
+            <label class="text-xs font-semibold text-slate-600">照片 / 截圖附件</label>
+            <label class="text-xs font-semibold text-[#5C8680] hover:underline cursor-pointer flex items-center gap-1">
+              <span>+ 選擇照片（可多選）</span>
+              <input type="file" accept="image/*" multiple class="hidden" onchange="handleModalFiles(event)" />
+            </label>
+          </div>
+          <div id="modal-images-grid" class="grid grid-cols-3 gap-2 min-h-[72px] bg-slate-50 border border-dashed border-slate-300 rounded-2xl p-2.5">
+            <div class="col-span-3 text-center text-xs text-slate-400 py-3">尚未選擇照片，點擊上方「選擇照片」上傳</div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3 pt-1">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1.5">分類標籤</label>
+            <input id="form-tag" type="text" list="tag-suggestions" placeholder="例：醫療、保險、食譜" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#5C8680]/30 focus:bg-white" />
+            <datalist id="tag-suggestions">
+              <option value="醫療">
+              <option value="保險">
+              <option value="食譜">
+              <option value="3C科技">
+              <option value="保養">
+              <option value="帳密">
+              <option value="生活">
+            </datalist>
+          </div>
+          <div class="flex items-end">
+            <label class="w-full flex items-center justify-between bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 cursor-pointer select-none">
+              <span class="text-xs font-semibold text-slate-700">📌 置頂顯示</span>
+              <input id="form-pinned" type="checkbox" class="w-4 h-4 accent-[#5C8680] rounded" />
+            </label>
+          </div>
+        </div>
+
+        <div class="pt-2 flex items-center gap-2.5">
+          <button type="button" onclick="closeModal('entry-modal')" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm transition">取消</button>
+          <button type="submit" class="w-2/3 py-2.5 rounded-xl bg-[#5C8680] hover:bg-[#4B706B] text-white font-semibold text-sm shadow-md transition">儲存資料</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 2. 編輯置頂公告 Modal -->
+  <div id="announcement-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl p-5 space-y-4 animate-card">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-base text-slate-800 flex items-center gap-2">
+          <span>📢</span> 編輯頂部置頂公告
+        </h3>
+        <button type="button" onclick="closeModal('announcement-modal')" class="p-1 text-slate-400 hover:text-slate-600 rounded-lg">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <textarea id="announcement-input" rows="4" placeholder="輸入最重要的日期、病歷摘要或待辦提醒..." class="w-full bg-slate-50 border border-slate-200 rounded-2xl p-3.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#5C8680]/30 focus:bg-white leading-relaxed"></textarea>
+      <div class="flex gap-2">
+        <button type="button" onclick="closeModal('announcement-modal')" class="flex-1 py-2.5 rounded-xl bg-slate-100 text-slate-700 text-sm font-semibold">取消</button>
+        <button type="button" onclick="saveAnnouncement()" class="flex-1 py-2.5 rounded-xl bg-[#5C8680] text-white text-sm font-semibold shadow-2xs">更新公告</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. 修改筆記本名稱 Modal -->
+  <div id="title-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-sm rounded-3xl shadow-2xl p-5 space-y-4 animate-card">
+      <h3 class="font-bold text-base text-slate-800">修改隨身庫名稱</h3>
+      <input id="workspace-title-input" type="text" placeholder="例：KYH小天地" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#5C8680]/30" />
+      <div class="flex gap-2">
+        <button type="button" onclick="closeModal('title-modal')" class="flex-1 py-2 rounded-xl bg-slate-100 text-slate-700 text-sm font-semibold">取消</button>
+        <button type="button" onclick="saveWorkspaceTitle()" class="flex-1 py-2 rounded-xl bg-[#5C8680] text-white text-sm font-semibold">確定</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. 圖片大圖檢視燈箱（Lightbox） -->
+  <div id="lightbox-modal" class="hidden fixed inset-0 z-50 bg-black/90 flex flex-col justify-between p-4 select-none">
+    <div class="flex items-center justify-between text-white">
+      <div class="min-w-0 pr-4">
+        <h4 id="lightbox-title" class="font-semibold text-sm sm:text-base truncate">相簿預覽</h4>
+        <p id="lightbox-counter" class="text-xs text-slate-300">1 / 1</p>
+      </div>
+      <button type="button" onclick="closeLightbox()" class="p-2 rounded-full bg-white/15 hover:bg-white/25 text-white transition">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+    </div>
+
+    <div class="flex-1 flex items-center justify-center relative my-3 overflow-hidden">
+      <button type="button" id="lightbox-prev" onclick="navigateLightbox(-1)" class="absolute left-1 sm:left-4 z-10 p-3 rounded-full bg-white/15 hover:bg-white/30 text-white backdrop-blur-xs transition">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+      </button>
+      <img id="lightbox-img" src="" alt="預覽圖片" onerror="this.src='https://placehold.co/800x600/1E293B/FFFFFF?text=圖片無法載入'" class="max-h-[75dvh] max-w-full object-contain rounded-xl shadow-2xl" />
+      <button type="button" id="lightbox-next" onclick="navigateLightbox(1)" class="absolute right-1 sm:right-4 z-10 p-3 rounded-full bg-white/15 hover:bg-white/30 text-white backdrop-blur-xs transition">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+      </button>
+    </div>
+
+    <p id="lightbox-note" class="text-center text-xs sm:text-sm text-slate-300 max-w-xl mx-auto pb-2"></p>
+  </div>
+
+  <!-- 5. 匯出與備份 Modal -->
+  <div id="backup-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl p-5 space-y-4 animate-card">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-base text-slate-800">資料匯出與備份</h3>
+        <button type="button" onclick="closeModal('backup-modal')" class="p-1 text-slate-400 hover:text-slate-600 rounded-lg">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <p class="text-xs text-slate-500 leading-relaxed">
+        你可以將目前整理好的網址、記事與帳密匯出成純文字摘要複製保存，或下載為 JSON 備份檔，隨時匯入還原。
+      </p>
+      <div class="grid grid-cols-2 gap-2.5">
+        <button type="button" onclick="copyAllAsText()" class="py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5 transition">
+          <span>📋 複製文字總表</span>
+        </button>
+        <button type="button" onclick="downloadJsonBackup()" class="py-2.5 px-3 rounded-xl bg-[#5C8680] hover:bg-[#4B706B] text-white text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5 transition">
+          <span>💾 下載備份檔</span>
+        </button>
+      </div>
+      <div class="pt-2 border-t border-slate-100">
+        <label class="w-full py-2.5 px-3 rounded-xl border border-dashed border-slate-300 hover:border-[#5C8680] text-slate-600 hover:text-[#5C8680] text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5 cursor-pointer transition">
+          <span>📂 從 JSON 備份檔還原</span>
+          <input type="file" accept=".json" class="hidden" onchange="importJsonBackup(event)" />
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6. 自訂刪除確認 Modal -->
+  <div id="confirm-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-xs rounded-3xl shadow-2xl p-5 text-center space-y-4 animate-card">
+      <div class="w-12 h-12 rounded-2xl bg-red-50 text-red-500 flex items-center justify-center mx-auto">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+      </div>
+      <div>
+        <h4 class="font-bold text-slate-800 text-base">確定要刪除這筆資料嗎？</h4>
+        <p class="text-xs text-slate-500 mt-1">刪除後將無法復原此項目。</p>
+      </div>
+      <div class="flex gap-2">
+        <button type="button" onclick="closeModal('confirm-modal')" class="flex-1 py-2.5 rounded-xl bg-slate-100 text-slate-700 text-sm font-semibold">取消</button>
+        <button type="button" id="confirm-delete-btn" class="flex-1 py-2.5 rounded-xl bg-red-500 hover:bg-red-600 text-white text-sm font-semibold">確定刪除</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 7. 浮動提示訊息（Toast） -->
+  <div id="toast" class="pointer-events-none fixed top-16 left-1/2 -translate-x-1/2 z-50 opacity-0 transition-all duration-200">
+    <div id="toast-msg" class="bg-slate-800/95 text-white text-xs sm:text-sm font-medium px-4 py-2.5 rounded-full shadow-lg backdrop-blur-xs flex items-center gap-2">
+      已複製到剪貼簿
+    </div>
+  </div>
+
+  <!-- 8. iOS 桌面圖示預覽與設定 Modal -->
+  <div id="ios-icon-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-sm rounded-3xl shadow-2xl p-5 space-y-4 animate-card text-center">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-base text-slate-800">📱 iOS 手機桌面圖示</h3>
+        <button type="button" onclick="closeModal('ios-icon-modal')" class="p-1 text-slate-400 hover:text-slate-600 rounded-lg">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- 模擬 iPhone 資料夾內的圖示外觀 -->
+      <div class="bg-[#23435E]/90 rounded-2xl py-5 px-4 flex flex-col items-center justify-center">
+        <img id="ios-icon-preview" src="" alt="KYH小天地 圖示預覽" class="w-20 h-20 rounded-[22%] shadow-md" />
+        <span class="mt-2 text-xs font-medium text-white tracking-wide">KYH小天地</span>
+      </div>
+
+      <div class="text-left bg-[#F7F6F3] border border-slate-200/80 rounded-2xl p-3.5 text-xs text-slate-600 space-y-1.5 leading-relaxed">
+        <p class="font-bold text-[#5C8680]">iPhone 加入主畫面步驟：</p>
+        <p>1. 請用 <b>Safari 瀏覽器</b> 開啟網頁（若有舊捷徑請先刪除）。</p>
+        <p>2. 點擊底部中間 <b>「分享」</b> → 選擇 <b>「加入主畫面」</b>。</p>
+        <p>3. 若部署在 GitHub，也可下載下方圖檔存為 <code>apple-touch-icon.png</code> 放在同資料夾。</p>
+      </div>
+
+      <div class="flex gap-2">
+        <button type="button" onclick="downloadIosIcon()" class="flex-1 py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-semibold transition">
+          ⬇️ 下載 PNG 圖示
+        </button>
+        <button type="button" onclick="closeModal('ios-icon-modal')" class="flex-1 py-2.5 px-3 rounded-xl bg-[#5C8680] text-white text-xs sm:text-sm font-semibold transition">
+          完成
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, getDoc, setDoc, deleteDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // ==================== 預設範例資料（僅在首次開啟且無紀錄時建立） ====================
+    const DEFAULT_ITEMS = [
+      {
+        id: 'item-1',
+        type: 'link',
+        title: '電視 AI 介面清爽化設定分享',
+        url: 'https://www.threads.com/share/BAbAeSJJKz',
+        source: 'Threads',
+        tag: '3C科技',
+        note: '將電視主畫面改成清爽版的方法與推薦設定',
+        pinned: false,
+        order: 1,
+        createdAt: '昨天 15:01'
+      },
+      {
+        id: 'item-2',
+        type: 'link',
+        title: '家常秘製滷肉做法食譜',
+        url: 'https://www.threads.com/share/_i6YxHVQo/',
+        source: 'Threads',
+        tag: '食譜',
+        note: '食材比例與慢火燉煮秘訣',
+        pinned: false,
+        order: 2,
+        createdAt: '8/6 19:54'
+      },
+      {
+        id: 'item-3',
+        type: 'link',
+        title: '日常臉部保濕與修護保養重點',
+        url: 'https://www.threads.com/@chenhao.fficial',
+        source: 'Threads',
+        tag: '保養',
+        note: '換季皮膚穩定保養順序參考',
+        pinned: false,
+        order: 3,
+        createdAt: '8/5 11:00'
+      },
+      {
+        id: 'item-4',
+        type: 'album',
+        title: '定期追蹤檢查紀錄表',
+        tag: '醫療',
+        note: '歷次超音波與位置大小對照圖（點擊圖片可放大檢視細節）',
+        images: [
+          'https://placehold.co/640x420/E2E8F0/1E293B?text=檢查位置與大小數據對照表',
+          'https://placehold.co/640x420/DBEAFE/1E3A8A?text=左右側追蹤分布示意圖'
+        ],
+        pinned: true,
+        order: 4,
+        createdAt: '2025/08/18'
+      },
+      {
+        id: 'item-5',
+        type: 'album',
+        title: '家人保單與理賠額度一覽',
+        tag: '保險',
+        note: '第一次確診：225,000｜住院一天：5,400｜手術：45,000｜門診：1,500｜放療：1,500｜化療：2,400（有問題打客服專線查詢）',
+        images: [
+          'https://placehold.co/640x420/DCFCE7/14532D?text=保單契約內容一覽表（主約/附約）',
+          'https://placehold.co/640x420/FEF3C7/78350F?text=理賠金額試算與客服備註'
+        ],
+        pinned: false,
+        order: 5,
+        createdAt: '2025/08/12'
+      },
+      {
+        id: 'item-6',
+        type: 'note',
+        title: '病友社團治療與用藥經驗筆記',
+        tag: '醫療',
+        content: '整理社團前輩分享的各階段治療與休養重點：\n1. 定期追蹤關鍵指數變化，與醫師討論用藥與休息節奏。\n2. 記錄每次回診要詢問的問題清單與身體反應。\n3. 保持日常體力與營養攝取，若出現不適及早回診評估。',
+        images: [
+          'https://placehold.co/640x360/F1F5F9/334155?text=社團經驗對話截圖備份'
+        ],
+        pinned: false,
+        order: 6,
+        createdAt: '2025/08/18 09:19'
+      },
+      {
+        id: 'item-7',
+        type: 'password',
+        title: '健保快易通 / 健康存摺',
+        tag: '帳密',
+        account: 'A123456789',
+        password: 'HealthPass#2026',
+        url: 'https://myhealthbank.nhi.gov.tw/',
+        note: '查詢檢驗報告、影像與門診用藥紀錄',
+        pinned: false,
+        order: 7,
+        createdAt: '2025/07/20'
+      },
+      {
+        id: 'item-8',
+        type: 'password',
+        title: '人壽保險網路會員中心',
+        tag: '帳密',
+        account: 'family_care88',
+        password: 'InsureSafe@998',
+        url: '',
+        note: '線上查詢保單明細與理賠申請進度',
+        pinned: false,
+        order: 8,
+        createdAt: '2025/07/15'
+      }
+    ];
+
+    // ==================== 應用程式狀態管理 ====================
+    const state = {
+      workspaceTitle: 'KYH小天地',
+      announcement: {
+        text: '重要備忘：定期追蹤檢查報告、保單理賠摘要與日常好文收藏皆已分類整理於下方',
+        collapsed: true
+      },
+      activeTab: 'all',
+      searchQuery: '',
+      selectedTag: '全部',
+      revealedPasswords: new Set(),
+      quickImages: [],
+      modalImages: [],
+      iosIconDataUrl: '',
+      lightbox: {
+        images: [],
+        index: 0,
+        title: '',
+        note: ''
+      },
+      items: []
+    };
+
+    // ==================== 持久化儲存引擎（IndexedDB + Firestore 雙重保存） ====================
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+    const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
+    let db = null;
+    let auth = null;
+    let currentUser = null;
+
+    function setSyncStatus(text, isReady = true) {
+      const badge = document.getElementById('sync-badge');
+      if (!badge) return;
+      badge.textContent = text;
+      badge.className = isReady
+        ? 'text-[10px] font-medium px-1.5 py-0.5 rounded-md bg-emerald-50 text-emerald-700 shrink-0'
+        : 'text-[10px] font-medium px-1.5 py-0.5 rounded-md bg-amber-50 text-amber-700 shrink-0';
+    }
+
+    function openLocalDb() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open('KyhLittleWorldVaultDB', 1);
+        req.onupgradeneeded = (e) => {
+          const idb = e.target.result;
+          if (!idb.objectStoreNames.contains('vault')) {
+            idb.createObjectStore('vault');
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function saveLocalSnapshot() {
+      try {
+        const idb = await openLocalDb();
+        const tx = idb.transaction('vault', 'readwrite');
+        tx.objectStore('vault').put({
+          workspaceTitle: state.workspaceTitle,
+          announcement: state.announcement,
+          items: state.items
+        }, 'snapshot');
+      } catch (err) {
+        console.warn('Local snapshot save skipped:', err);
+      }
+    }
+
+    async function loadLocalSnapshot() {
+      try {
+        const idb = await openLocalDb();
+        return await new Promise((resolve) => {
+          const tx = idb.transaction('vault', 'readonly');
+          const req = tx.objectStore('vault').get('snapshot');
+          req.onsuccess = () => resolve(req.result || null);
+          req.onerror = () => resolve(null);
+        });
+      } catch {
+        return null;
+      }
+    }
+
+    async function initStorage() {
+      // 1. 先立即讀取本機儲存並渲染，確保畫面與按鈕零延遲可用
+      const localData = await loadLocalSnapshot();
+      if (localData && Array.isArray(localData.items)) {
+        state.workspaceTitle = localData.workspaceTitle || 'KYH小天地';
+        document.getElementById('workspace-title').textContent = state.workspaceTitle;
+        state.announcement = { ...state.announcement, ...(localData.announcement || {}) };
+        state.items = localData.items;
+      } else {
+        state.items = [...DEFAULT_ITEMS];
+        await saveLocalSnapshot();
+      }
+      updateAnnouncementUI();
+      renderAll();
+      setSyncStatus('已保存', true);
+
+      // 2. 若環境支援雲端同步，於背景進行身分驗證與同步
+      if (firebaseConfig) {
+        try {
+          const app = initializeApp(firebaseConfig);
+          auth = getAuth(app);
+          db = getFirestore(app);
+
+          if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+            await signInWithCustomToken(auth, __initial_auth_token);
+          } else {
+            await signInAnonymously(auth);
+          }
+          currentUser = auth.currentUser;
+          if (!currentUser) return;
+
+          const settingsRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'memo_settings', 'workspace');
+          const itemsColRef = collection(db, 'artifacts', appId, 'users', currentUser.uid, 'memo_items');
+
+          const settingsSnap = await getDoc(settingsRef);
+          if (!settingsSnap.exists()) {
+            await setDoc(settingsRef, {
+              workspaceTitle: state.workspaceTitle,
+              announcement: state.announcement,
+              initialized: true
+            });
+            for (const item of state.items) {
+              await setDoc(doc(itemsColRef, item.id), item);
+            }
+          }
+
+          onSnapshot(settingsRef, (snap) => {
+            if (snap.exists()) {
+              const data = snap.data();
+              if (data.workspaceTitle) {
+                state.workspaceTitle = data.workspaceTitle;
+                document.getElementById('workspace-title').textContent = data.workspaceTitle;
+              }
+              if (data.announcement) {
+                state.announcement = { ...state.announcement, ...data.announcement };
+                updateAnnouncementUI();
+              }
+              saveLocalSnapshot();
+            }
+          }, (err) => console.error('Settings sync error:', err));
+
+          onSnapshot(itemsColRef, (snapshot) => {
+            const loaded = [];
+            snapshot.forEach((docSnap) => {
+              loaded.push({ id: docSnap.id, ...docSnap.data() });
+            });
+            loaded.sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+            state.items = loaded;
+            saveLocalSnapshot();
+            renderAll();
+            setSyncStatus('已同步儲存', true);
+          }, (err) => console.error('Items sync error:', err));
+        } catch (err) {
+          console.warn('Running in standalone local storage mode:', err);
+        }
+      }
+    }
+
+    async function persistSettings() {
+      await saveLocalSnapshot();
+      if (!db || !currentUser) return;
+      setSyncStatus('儲存中...', false);
+      try {
+        const settingsRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'memo_settings', 'workspace');
+        await setDoc(settingsRef, {
+          workspaceTitle: state.workspaceTitle,
+          announcement: state.announcement,
+          initialized: true
+        }, { merge: true });
+        setSyncStatus('已同步儲存', true);
+      } catch (err) {
+        console.error('Save settings failed:', err);
+      }
+    }
+
+    async function persistItem(item) {
+      await saveLocalSnapshot();
+      if (!db || !currentUser) return;
+      setSyncStatus('儲存中...', false);
+      try {
+        const itemRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'memo_items', item.id);
+        await setDoc(itemRef, item);
+        setSyncStatus('已同步儲存', true);
+      } catch (err) {
+        console.error('Save item failed:', err);
+        showToast('照片檔案較大，已優先保存在本機');
+      }
+    }
+
+    async function removeItemFromStorage(id) {
+      await saveLocalSnapshot();
+      if (!db || !currentUser) return;
+      setSyncStatus('儲存中...', false);
+      try {
+        const itemRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'memo_items', id);
+        await deleteDoc(itemRef);
+        setSyncStatus('已同步儲存', true);
+      } catch (err) {
+        console.error('Delete item failed:', err);
+      }
+    }
+
+    // ==================== 照片同款莫蘭迪扁平風 iOS 桌面圖示繪製 ====================
+    function generateIosAppIcon() {
+      const canvas = document.createElement('canvas');
+      canvas.width = 512;
+      canvas.height = 512;
+      const ctx = canvas.getContext('2d');
+
+      function roundRect(x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.arcTo(x + w, y, x + w, y + h, r);
+        ctx.arcTo(x + w, y + h, x, y + h, r);
+        ctx.arcTo(x, y + h, x, y, r);
+        ctx.arcTo(x, y, x + w, y, r);
+        ctx.closePath();
+      }
+
+      // 1. 溫暖米白不透明底色（比照「掛號小幫手」、「資產管理」底色）
+      ctx.fillStyle = '#F7F6F3';
+      ctx.fillRect(0, 0, 512, 512);
+
+      // 2. 角落柔和莫蘭迪雙色幾何圓弧（左上粉霧綠、右下暖霧粉）
+      ctx.fillStyle = '#DCECE8';
+      ctx.beginPath();
+      ctx.arc(88, 96, 175, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#F2E5E1';
+      ctx.beginPath();
+      ctx.arc(415, 405, 170, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 3. 左側微傾的淡奶茶便條紙底層（增加柔和層次感）
+      ctx.save();
+      ctx.translate(226, 250);
+      ctx.rotate((-7 * Math.PI) / 180);
+      ctx.fillStyle = '#EDE8DF';
+      roundRect(-108, -124, 216, 248, 30);
+      ctx.fill();
+      ctx.restore();
+
+      // 4. 主手帳本卡片（柔和莫蘭迪鼠尾草綠 #82ABA5）
+      ctx.fillStyle = '#82ABA5';
+      roundRect(128, 118, 224, 264, 34);
+      ctx.fill();
+
+      // 手帳頂部暖粉紅書籤帶（比照「週期治療」的莫蘭迪豆沙粉 #C78D88）
+      ctx.fillStyle = '#C78D88';
+      ctx.beginPath();
+      ctx.moveTo(278, 118);
+      ctx.lineTo(316, 118);
+      ctx.lineTo(316, 192);
+      ctx.lineTo(297, 177);
+      ctx.lineTo(278, 192);
+      ctx.closePath();
+      ctx.fill();
+
+      // 手帳內部乾淨的米白筆記橫線
+      ctx.fillStyle = '#FAF8F5';
+      roundRect(162, 178, 86, 16, 8);
+      ctx.fill();
+
+      roundRect(162, 218, 148, 16, 8);
+      ctx.fill();
+
+      roundRect(162, 258, 118, 16, 8);
+      ctx.fill();
+
+      // 5. 右下角圓形「安全鎖／小天地徽章」（完全比照「掛號小幫手」時鐘與「資產管理」金幣位置與質感）
+      const cx = 342;
+      const cy = 338;
+
+      // 徽章外白圈隔離
+      ctx.fillStyle = '#F7F6F3';
+      ctx.beginPath();
+      ctx.arc(cx, cy, 74, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 暖奶茶金外圈（比照「資產管理」金幣色 #D8C7A8）
+      ctx.fillStyle = '#D8C7A8';
+      ctx.beginPath();
+      ctx.arc(cx, cy, 64, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 內部奶油白圓盤
+      ctx.fillStyle = '#FAF8F5';
+      ctx.beginPath();
+      ctx.arc(cx, cy, 50, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 鎖頭符號（深暖棕色 #5C534A）
+      ctx.strokeStyle = '#5C534A';
+      ctx.lineWidth = 7.5;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.arc(cx, cy - 8, 14, Math.PI, 0, false);
+      ctx.lineTo(cx + 14, cy + 2);
+      ctx.moveTo(cx - 14, cy - 8);
+      ctx.lineTo(cx - 14, cy + 2);
+      ctx.stroke();
+
+      ctx.fillStyle = '#C78D88';
+      roundRect(cx - 21, cy, 42, 32, 8);
+      ctx.fill();
+
+      ctx.fillStyle = '#FAF8F5';
+      ctx.beginPath();
+      ctx.arc(cx, cy + 15, 4.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      const dataUrl = canvas.toDataURL('image/png');
+      state.iosIconDataUrl = dataUrl;
+
+      const appleLink = document.getElementById('apple-touch-icon');
+      const favLink = document.getElementById('favicon-icon');
+      const previewImg = document.getElementById('ios-icon-preview');
+      if (appleLink) appleLink.href = dataUrl;
+      if (favLink) favLink.href = dataUrl;
+      if (previewImg) previewImg.src = dataUrl;
+    }
+
+    function openIosIconModal() {
+      if (!state.iosIconDataUrl) generateIosAppIcon();
+      document.getElementById('ios-icon-modal').classList.remove('hidden');
+    }
+
+    function downloadIosIcon() {
+      if (!state.iosIconDataUrl) generateIosAppIcon();
+      const a = document.createElement('a');
+      a.href = state.iosIconDataUrl;
+      a.download = 'apple-touch-icon.png';
+      a.click();
+      showToast('已下載 iOS 圖示 (apple-touch-icon.png)');
+    }
+
+    // ==================== 圖片壓縮轉換 ====================
+    function compressImageToDataUrl(file, maxWidth = 800, quality = 0.72) {
+      return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            let { width, height } = img;
+            if (width > maxWidth) {
+              height = Math.round((height * maxWidth) / width);
+              width = maxWidth;
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, width, height);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.onerror = () => resolve(e.target.result);
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    // ==================== 畫面渲染 ====================
+    function renderAll() {
+      updateCounts();
+      renderTagBar();
+      renderFeed();
+    }
+
+    function updateCounts() {
+      const counts = {
+        all: state.items.length,
+        link: state.items.filter(i => i.type === 'link').length,
+        album: state.items.filter(i => i.type === 'album').length,
+        note: state.items.filter(i => i.type === 'note').length,
+        password: state.items.filter(i => i.type === 'password').length
+      };
+      Object.keys(counts).forEach(key => {
+        const el = document.getElementById(`count-${key}`);
+        if (el) el.textContent = counts[key];
+      });
+      document.getElementById('stats-subtitle').textContent =
+        `共 ${counts.all} 筆紀錄 · ${counts.link} 網址 · ${counts.album} 相簿 · ${counts.password} 帳密`;
+    }
+
+    function renderTagBar() {
+      const bar = document.getElementById('tag-filter-bar');
+      const tags = ['全部', ...new Set(state.items.map(i => i.tag).filter(Boolean))];
+      if (!tags.includes(state.selectedTag)) state.selectedTag = '全部';
+
+      bar.innerHTML = tags.map(tag => {
+        const active = state.selectedTag === tag;
+        return `
+          <button type="button" onclick="selectTag('${escapeJs(tag)}')"
+            class="px-3 py-1 rounded-full text-xs font-medium whitespace-nowrap transition ${
+              active
+                ? 'bg-[#5C8680] text-white shadow-2xs'
+                : 'bg-white text-slate-600 border border-slate-200/80 hover:bg-slate-50'
+            }">
+            ${tag === '全部' ? '全部標籤' : '#' + escapeHtml(tag)}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderFeed() {
+      const container = document.getElementById('feed-container');
+      const query = state.searchQuery.trim().toLowerCase();
+
+      let filtered = state.items.filter(item => {
+        if (state.activeTab !== 'all' && item.type !== state.activeTab) return false;
+        if (state.selectedTag !== '全部' && item.tag !== state.selectedTag) return false;
+        if (query) {
+          const searchable = [
+            item.title,
+            item.url,
+            item.note,
+            item.content,
+            item.tag,
+            item.source,
+            item.account
+          ].filter(Boolean).join(' ').toLowerCase();
+          return searchable.includes(query);
+        }
+        return true;
+      });
+
+      filtered.sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-14 px-4">
+            <div class="w-14 h-14 rounded-3xl bg-white border border-slate-200/80 text-slate-300 flex items-center justify-center mx-auto mb-3 shadow-2xs">
+              <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
+            </div>
+            <p class="text-sm font-semibold text-slate-600">找不到符合條件的資料</p>
+            <p class="text-xs text-slate-400 mt-1">試試清除搜尋關鍵字，或從下方輸入框新增紀錄</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = filtered.map(item => buildCardHtml(item)).join('');
+    }
+
+    function buildCardHtml(item) {
+      const pinBadge = item.pinned
+        ? `<span class="inline-flex items-center gap-0.5 text-[10px] font-bold text-[#5C8680] bg-[#EEF5F4] px-2 py-0.5 rounded-full">📌 置頂</span>`
+        : '';
+      const tagBadge = item.tag
+        ? `<span class="text-[11px] font-medium text-slate-500 bg-slate-100 px-2 py-0.5 rounded-full">#${escapeHtml(item.tag)}</span>`
+        : '';
+
+      const cardHeader = (typeBadge) => `
+        <div class="flex items-center justify-between gap-2 mb-2">
+          <div class="flex items-center gap-1.5 flex-wrap">
+            ${typeBadge}
+            ${pinBadge}
+            ${tagBadge}
+          </div>
+          <div class="flex items-center gap-0.5 shrink-0">
+            <button type="button" onclick="togglePin('${item.id}')" title="${item.pinned ? '取消置頂' : '置頂'}" class="p-1.5 rounded-lg text-slate-400 hover:text-[#5C8680] hover:bg-slate-100 transition">
+              <svg class="w-4 h-4 ${item.pinned ? 'text-[#5C8680] fill-[#5C8680]/15' : ''}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/></svg>
+            </button>
+            <button type="button" onclick="openEditModal('${item.id}')" title="編輯" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
+            </button>
+            <button type="button" onclick="confirmDelete('${item.id}')" title="刪除" class="p-1.5 rounded-lg text-slate-400 hover:text-red-500 hover:bg-red-50 transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+            </button>
+          </div>
+        </div>
+      `;
+
+      // 1. 網址收藏卡片
+      if (item.type === 'link') {
+        const domain = extractDomain(item.url);
+        return `
+          <article class="bg-white rounded-2xl p-4 shadow-2xs border border-slate-200/80 hover:border-[#82ABA5] transition animate-card">
+            ${cardHeader(`<span class="text-[11px] font-bold text-[#4B706B] bg-[#EEF5F4] px-2.5 py-0.5 rounded-full">🔗 ${escapeHtml(item.source || domain)}</span>`)}
+            <h3 class="font-bold text-slate-800 text-base leading-snug mb-1">${escapeHtml(item.title)}</h3>
+            ${item.note ? `<p class="text-xs sm:text-sm text-slate-600 mb-2.5 leading-relaxed">${escapeHtml(item.note)}</p>` : ''}
+            <div class="bg-[#F4F8F7] border border-[#DCECE8] rounded-xl p-2.5 flex items-center justify-between gap-2">
+              <a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" class="text-xs text-[#4B706B] font-medium truncate hover:underline flex-1">
+                ${escapeHtml(item.url)}
+              </a>
+              <div class="flex items-center gap-1 shrink-0">
+                <button type="button" onclick="copyText('${escapeJs(item.url)}', '已複製網址！')" class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold border border-slate-200/80 transition">
+                  複製
+                </button>
+                <a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1.5 rounded-lg bg-[#5C8680] hover:bg-[#4B706B] text-white text-xs font-semibold transition">
+                  開啟
+                </a>
+              </div>
+            </div>
+            <div class="mt-2.5 text-[11px] text-slate-400 flex justify-between items-center">
+              <span>${escapeHtml(item.createdAt)}</span>
+            </div>
+          </article>
+        `;
+      }
+
+      // 2. 相簿照片集卡片
+      if (item.type === 'album') {
+        const imgs = item.images || [];
+        const gridCols = imgs.length === 1 ? 'grid-cols-1' : 'grid-cols-2';
+        return `
+          <article class="bg-white rounded-2xl p-4 shadow-2xs border border-slate-200/80 hover:border-[#C78D88] transition animate-card">
+            ${cardHeader(`<span class="text-[11px] font-bold text-[#9C5C57] bg-[#FAF0EE] px-2.5 py-0.5 rounded-full">🖼️ 相簿 · ${imgs.length} 張</span>`)}
+            <h3 class="font-bold text-slate-800 text-base leading-snug mb-1">${escapeHtml(item.title)}</h3>
+            ${item.note ? `<p class="text-xs sm:text-sm text-slate-600 mb-3 leading-relaxed whitespace-pre-line">${escapeHtml(item.note)}</p>` : ''}
+            ${imgs.length > 0 ? `
+              <div class="grid ${gridCols} gap-2 rounded-xl overflow-hidden">
+                ${imgs.slice(0, 4).map((src, idx) => `
+                  <div onclick="openLightbox('${item.id}', ${idx})" class="relative group cursor-pointer bg-slate-100 aspect-[16/10] overflow-hidden rounded-xl border border-slate-200/60">
+                    <img src="${src}" alt="${escapeHtml(item.title)}" onerror="this.src='https://placehold.co/600x400/E2E8F0/475569?text=照片預覽'" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
+                    ${idx === 3 && imgs.length > 4 ? `
+                      <div class="absolute inset-0 bg-slate-900/60 text-white font-bold text-lg flex items-center justify-center">
+                        +${imgs.length - 4}
+                      </div>
+                    ` : ''}
+                  </div>
+                `).join('')}
+              </div>
+            ` : ''}
+            <div class="mt-2.5 flex items-center justify-between text-[11px] text-slate-400">
+              <span>${escapeHtml(item.createdAt)}</span>
+              <button type="button" onclick="openEditModal('${item.id}')" class="text-[#5C8680] font-medium hover:underline">+ 追加照片或備註</button>
+            </div>
+          </article>
+        `;
+      }
+
+      // 3. 長文記事卡片
+      if (item.type === 'note') {
+        const imgs = item.images || [];
+        return `
+          <article class="bg-white rounded-2xl p-4 shadow-2xs border border-slate-200/80 hover:border-emerald-300/80 transition animate-card">
+            ${cardHeader(`<span class="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full">📝 記事文章</span>`)}
+            <h3 class="font-bold text-slate-800 text-base leading-snug mb-1.5">${escapeHtml(item.title)}</h3>
+            <p class="text-xs sm:text-sm text-slate-700 leading-relaxed whitespace-pre-line bg-slate-50/80 p-3 rounded-xl border border-slate-100">${escapeHtml(item.content || '')}</p>
+            ${imgs.length > 0 ? `
+              <div class="mt-2.5 flex gap-2 overflow-x-auto no-scrollbar">
+                ${imgs.map((src, idx) => `
+                  <img onclick="openLightbox('${item.id}', ${idx})" src="${src}" alt="記事附圖" onerror="this.src='https://placehold.co/400x300/F1F5F9/475569?text=記事附圖'" class="h-24 w-36 object-cover rounded-xl border border-slate-200 cursor-pointer hover:opacity-90 shrink-0" />
+                `).join('')}
+              </div>
+            ` : ''}
+            <div class="mt-2.5 flex items-center justify-between text-[11px] text-slate-400">
+              <span>${escapeHtml(item.createdAt)}</span>
+              <button type="button" onclick="copyText('${escapeJs((item.title + '\n' + (item.content || '')).trim())}', '已複製記事內容！')" class="text-slate-500 hover:text-slate-800 font-medium">複製全文</button>
+            </div>
+          </article>
+        `;
+      }
+
+      // 4. 帳號密碼保險箱卡片
+      if (item.type === 'password') {
+        const isRevealed = state.revealedPasswords.has(item.id);
+        return `
+          <article class="bg-white rounded-2xl p-4 shadow-2xs border border-amber-200/80 hover:border-amber-400/80 transition animate-card">
+            ${cardHeader(`<span class="text-[11px] font-bold text-amber-800 bg-amber-100/80 px-2.5 py-0.5 rounded-full">🔐 帳號密碼</span>`)}
+            <div class="flex items-center justify-between gap-2 mb-2.5">
+              <h3 class="font-bold text-slate-800 text-base">${escapeHtml(item.title)}</h3>
+              ${item.url ? `<a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" class="text-xs font-semibold text-[#5C8680] hover:underline shrink-0">前往網站 ↗</a>` : ''}
+            </div>
+
+            <div class="space-y-2 bg-slate-50 p-3 rounded-xl border border-slate-200/70">
+              <div class="flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <span class="text-[10px] font-semibold text-slate-400 block">帳號 / ID</span>
+                  <span class="text-xs sm:text-sm font-mono font-medium text-slate-800 truncate block">${escapeHtml(item.account || '未填寫')}</span>
+                </div>
+                <button type="button" onclick="copyText('${escapeJs(item.account || '')}', '已複製帳號！')" class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-slate-100 text-slate-700 text-xs font-semibold border border-slate-200 shrink-0 transition">
+                  複製帳號
+                </button>
+              </div>
+
+              <div class="border-t border-slate-200/70"></div>
+
+              <div class="flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <span class="text-[10px] font-semibold text-slate-400 block">密碼</span>
+                  <span class="text-xs sm:text-sm font-mono font-semibold text-slate-800 tracking-wider block">
+                    ${isRevealed ? escapeHtml(item.password || '') : '••••••••••••'}
+                  </span>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <button type="button" onclick="togglePasswordVisibility('${item.id}')" title="${isRevealed ? '隱藏密碼' : '顯示密碼'}" class="p-1.5 rounded-lg bg-white hover:bg-slate-100 text-slate-600 border border-slate-200 transition">
+                    ${isRevealed
+                      ? `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"/></svg>`
+                      : `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>`
+                    }
+                  </button>
+                  <button type="button" onclick="copyText('${escapeJs(item.password || '')}', '已複製密碼！')" class="px-2.5 py-1.5 rounded-lg bg-[#C78D88] hover:bg-[#b57a75] text-white text-xs font-semibold shadow-2xs transition">
+                    複製密碼
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            ${item.note ? `<p class="mt-2 text-xs text-slate-500">備註：${escapeHtml(item.note)}</p>` : ''}
+            <div class="mt-2 text-[11px] text-slate-400">${escapeHtml(item.createdAt)}</div>
+          </article>
+        `;
+      }
+      return '';
+    }
+
+    // ==================== 導覽、搜尋與篩選互動 ====================
+    function switchTab(tab) {
+      state.activeTab = tab;
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        const isCurrent = btn.dataset.tab === tab;
+        btn.className = isCurrent
+          ? 'tab-btn py-2 px-1 rounded-xl text-center transition bg-white text-[#5C8680] font-semibold shadow-2xs'
+          : 'tab-btn py-2 px-1 rounded-xl text-center transition text-slate-600 hover:text-slate-900';
+      });
+      renderFeed();
+    }
+
+    function selectTag(tag) {
+      state.selectedTag = tag;
+      renderTagBar();
+      renderFeed();
+    }
+
+    function toggleSearchBar() {
+      const container = document.getElementById('search-bar-container');
+      const input = document.getElementById('search-input');
+      container.classList.toggle('hidden');
+      if (!container.classList.contains('hidden')) {
+        input.focus();
+      } else {
+        clearSearch();
+      }
+    }
+
+    function handleSearch(val) {
+      state.searchQuery = val;
+      document.getElementById('clear-search-btn').classList.toggle('hidden', !val);
+      renderFeed();
+    }
+
+    function clearSearch() {
+      state.searchQuery = '';
+      document.getElementById('search-input').value = '';
+      document.getElementById('clear-search-btn').classList.add('hidden');
+      renderFeed();
+    }
+
+    // ==================== 置頂公告與標題操作 ====================
+    function updateAnnouncementUI() {
+      document.getElementById('announcement-text').textContent = state.announcement.text;
+      document.getElementById('announcement-expanded').textContent = state.announcement.text;
+      const expanded = document.getElementById('announcement-expanded');
+      const chevron = document.getElementById('announcement-chevron');
+      if (state.announcement.collapsed) {
+        expanded.classList.add('hidden');
+        chevron.style.transform = 'rotate(0deg)';
+      } else {
+        expanded.classList.remove('hidden');
+        chevron.style.transform = 'rotate(180deg)';
+      }
+    }
+
+    function toggleAnnouncementCollapse() {
+      state.announcement.collapsed = !state.announcement.collapsed;
+      updateAnnouncementUI();
+    }
+
+    function openAnnouncementModal() {
+      document.getElementById('announcement-input').value = state.announcement.text;
+      document.getElementById('announcement-modal').classList.remove('hidden');
+    }
+
+    async function saveAnnouncement() {
+      const val = document.getElementById('announcement-input').value.trim();
+      if (val) {
+        state.announcement.text = val;
+        updateAnnouncementUI();
+        await persistSettings();
+        showToast('已更新置頂公告');
+      }
+      closeModal('announcement-modal');
+    }
+
+    function openTitleModal() {
+      document.getElementById('workspace-title-input').value = state.workspaceTitle;
+      document.getElementById('title-modal').classList.remove('hidden');
+    }
+
+    async function saveWorkspaceTitle() {
+      const val = document.getElementById('workspace-title-input').value.trim();
+      if (val) {
+        state.workspaceTitle = val;
+        document.getElementById('workspace-title').textContent = val;
+        await persistSettings();
+        showToast('已更新名稱');
+      }
+      closeModal('title-modal');
+    }
+
+    // ==================== 底部快速輸入 ====================
+    function expandQuickBar() {
+      document.getElementById('quick-meta-bar').classList.remove('hidden');
+    }
+
+    function autoResizeTextarea(el) {
+      el.style.height = 'auto';
+      el.style.height = Math.min(el.scrollHeight, 96) + 'px';
+    }
+
+    async function handleQuickFiles(event) {
+      const files = Array.from(event.target.files || []);
+      if (!files.length) return;
+      expandQuickBar();
+      for (const file of files) {
+        const compressed = await compressImageToDataUrl(file);
+        state.quickImages.push(compressed);
+      }
+      renderQuickImagePreview();
+      event.target.value = '';
+    }
+
+    function renderQuickImagePreview() {
+      const box = document.getElementById('quick-image-preview');
+      if (state.quickImages.length === 0) {
+        box.classList.add('hidden');
+        box.innerHTML = '';
+        return;
+      }
+      box.classList.remove('hidden');
+      box.innerHTML = state.quickImages.map((src, idx) => `
+        <div class="relative shrink-0">
+          <img src="${src}" class="w-14 h-14 object-cover rounded-xl border border-slate-200" />
+          <button type="button" onclick="removeQuickImage(${idx})" class="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-slate-800 text-white text-xs flex items-center justify-center shadow">×</button>
+        </div>
+      `).join('');
+    }
+
+    function removeQuickImage(idx) {
+      state.quickImages.splice(idx, 1);
+      renderQuickImagePreview();
+    }
+
+    async function submitQuickEntry() {
+      const mainInput = document.getElementById('quick-main-input');
+      const noteInput = document.getElementById('quick-note-input');
+      const tagSelect = document.getElementById('quick-tag-select');
+
+      const rawText = mainInput.value.trim();
+      const customNote = noteInput.value.trim();
+      const tag = tagSelect.value || '生活';
+      const images = [...state.quickImages];
+
+      if (!rawText && images.length === 0) {
+        showToast('請輸入網址、文字或選擇照片');
+        return;
+      }
+
+      const nowStr = getCurrentTimeStr();
+      const minOrder = state.items.reduce((min, it) => Math.min(min, it.order ?? 0), 0) - 1;
+      const urlMatch = rawText.match(/(https?:\/\/[^\s]+)/i);
+
+      let newItem;
+      if (urlMatch) {
+        const extractedUrl = urlMatch[1];
+        const remainingText = rawText.replace(extractedUrl, '').trim();
+        const title = customNote || remainingText || `${detectSourceName(extractedUrl)} 收藏連結`;
+        newItem = {
+          id: 'item-' + Date.now(),
+          type: 'link',
+          title,
+          url: extractedUrl,
+          source: detectSourceName(extractedUrl),
+          tag,
+          note: remainingText && customNote ? remainingText : '',
+          pinned: false,
+          order: minOrder,
+          createdAt: nowStr
+        };
+      } else if (images.length > 0 && rawText.length < 40) {
+        newItem = {
+          id: 'item-' + Date.now(),
+          type: 'album',
+          title: customNote || rawText || '隨手照片紀錄',
+          tag,
+          note: customNote && rawText ? rawText : '',
+          images,
+          pinned: false,
+          order: minOrder,
+          createdAt: nowStr
+        };
+      } else {
+        const lines = rawText.split('\n');
+        const title = customNote || (lines[0].length > 24 ? lines[0].slice(0, 24) + '...' : lines[0]) || '隨手記事';
+        newItem = {
+          id: 'item-' + Date.now(),
+          type: 'note',
+          title,
+          tag,
+          content: rawText,
+          images,
+          pinned: false,
+          order: minOrder,
+          createdAt: nowStr
+        };
+      }
+
+      state.items.unshift(newItem);
+
+      mainInput.value = '';
+      mainInput.style.height = 'auto';
+      noteInput.value = '';
+      state.quickImages = [];
+      renderQuickImagePreview();
+      document.getElementById('quick-meta-bar').classList.add('hidden');
+
+      renderAll();
+      document.getElementById('feed-container').scrollTo({ top: 0, behavior: 'smooth' });
+      await persistItem(newItem);
+      showToast('已永久儲存至 KYH小天地！');
+    }
+
+    // ==================== 完整新增 / 編輯 Modal 邏輯 ====================
+    function openCreateModal(defaultType = 'link') {
+      document.getElementById('entry-modal-title').textContent = '新增隨身紀錄';
+      document.getElementById('edit-item-id').value = '';
+      document.getElementById('modal-type-selector').classList.remove('hidden');
+
+      document.getElementById('form-title').value = '';
+      document.getElementById('form-url').value = '';
+      document.getElementById('form-account').value = '';
+      document.getElementById('form-password').value = '';
+      document.getElementById('form-content').value = '';
+      document.getElementById('form-tag').value = defaultType === 'password' ? '帳密' : '生活';
+      document.getElementById('form-pinned').checked = false;
+      state.modalImages = [];
+      renderModalImages();
+
+      const targetType = state.activeTab === 'all' ? defaultType : state.activeTab;
+      setModalType(targetType);
+      document.getElementById('entry-modal').classList.remove('hidden');
+    }
+
+    function openEditModal(id) {
+      const item = state.items.find(i => i.id === id);
+      if (!item) return;
+
+      document.getElementById('entry-modal-title').textContent = '編輯資料';
+      document.getElementById('edit-item-id').value = item.id;
+      document.getElementById('modal-type-selector').classList.add('hidden');
+
+      setModalType(item.type);
+      document.getElementById('form-title').value = item.title || '';
+      document.getElementById('form-url').value = item.url || '';
+      document.getElementById('form-account').value = item.account || '';
+      document.getElementById('form-password').value = item.password || '';
+      document.getElementById('form-content').value = item.type === 'note' ? (item.content || '') : (item.note || '');
+      document.getElementById('form-tag').value = item.tag || '';
+      document.getElementById('form-pinned').checked = !!item.pinned;
+
+      state.modalImages = [...(item.images || [])];
+      renderModalImages();
+
+      document.getElementById('entry-modal').classList.remove('hidden');
+    }
+
+    function setModalType(type) {
+      document.getElementById('form-item-type').value = type;
+      document.querySelectorAll('.mtype-btn').forEach(btn => {
+        const active = btn.dataset.mtype === type;
+        btn.className = active
+          ? 'mtype-btn py-2 rounded-xl bg-white text-[#5C8680] shadow-2xs transition'
+          : 'mtype-btn py-2 rounded-xl text-slate-600 transition';
+      });
+
+      const fieldUrl = document.getElementById('field-url');
+      const fieldCreds = document.getElementById('field-credentials');
+      const fieldContent = document.getElementById('field-content');
+      const fieldImages = document.getElementById('field-images');
+
+      const labelTitle = document.getElementById('label-title');
+      const labelContent = document.getElementById('label-content');
+
+      fieldUrl.classList.add('hidden');
+      fieldCreds.classList.add('hidden');
+      fieldImages.classList.add('hidden');
+      fieldContent.classList.remove('hidden');
+
+      if (type === 'link') {
+        labelTitle.textContent = '標題 / 自訂關鍵字（例：滷肉、電視AI）';
+        fieldUrl.classList.remove('hidden');
+        document.getElementById('form-url').required = true;
+        labelContent.textContent = '補充備註（選填）';
+      } else if (type === 'album') {
+        labelTitle.textContent = '相簿名稱（例：乳房紀錄、媽保險）';
+        document.getElementById('form-url').required = false;
+        fieldImages.classList.remove('hidden');
+        labelContent.textContent = '相簿說明 / 重點摘要';
+      } else if (type === 'note') {
+        labelTitle.textContent = '記事標題';
+        document.getElementById('form-url').required = false;
+        fieldImages.classList.remove('hidden');
+        labelContent.textContent = '記事詳細內文';
+      } else if (type === 'password') {
+        labelTitle.textContent = '服務 / 網站名稱（例：健保快易通、網銀）';
+        document.getElementById('form-url').required = false;
+        fieldCreds.classList.remove('hidden');
+        fieldUrl.classList.remove('hidden');
+        labelContent.textContent = '安全提示 / 備註（選填）';
+        if (!document.getElementById('form-tag').value) {
+          document.getElementById('form-tag').value = '帳密';
+        }
+      }
+    }
+
+    function generateStrongPassword() {
+      const upper = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
+      const lower = 'abcdefghijkmnpqrstuvwxyz';
+      const nums = '23456789';
+      const syms = '!@#$%&*';
+      const all = upper + lower + nums + syms;
+      let pwd =
+        upper[Math.floor(Math.random() * upper.length)] +
+        lower[Math.floor(Math.random() * lower.length)] +
+        nums[Math.floor(Math.random() * nums.length)] +
+        syms[Math.floor(Math.random() * syms.length)];
+      for (let i = 0; i < 8; i++) {
+        pwd += all[Math.floor(Math.random() * all.length)];
+      }
+      pwd = pwd.split('').sort(() => Math.random() - 0.5).join('');
+      document.getElementById('form-password').value = pwd;
+      showToast('已產生隨機安全密碼');
+    }
+
+    async function handleModalFiles(event) {
+      const files = Array.from(event.target.files || []);
+      for (const file of files) {
+        const compressed = await compressImageToDataUrl(file);
+        state.modalImages.push(compressed);
+      }
+      renderModalImages();
+      event.target.value = '';
+    }
+
+    function renderModalImages() {
+      const grid = document.getElementById('modal-images-grid');
+      if (state.modalImages.length === 0) {
+        grid.innerHTML = `<div class="col-span-3 text-center text-xs text-slate-400 py-3">尚未選擇照片，點擊上方「選擇照片」上傳</div>`;
+        return;
+      }
+      grid.innerHTML = state.modalImages.map((src, idx) => `
+        <div class="relative aspect-square rounded-xl overflow-hidden border border-slate-200 bg-white">
+          <img src="${src}" class="w-full h-full object-cover" />
+          <button type="button" onclick="removeModalImage(${idx})" class="absolute top-1 right-1 w-5 h-5 rounded-full bg-slate-900/75 text-white text-xs flex items-center justify-center">×</button>
+        </div>
+      `).join('');
+    }
+
+    function removeModalImage(idx) {
+      state.modalImages.splice(idx, 1);
+      renderModalImages();
+    }
+
+    async function saveEntryForm(event) {
+      event.preventDefault();
+      const editId = document.getElementById('edit-item-id').value;
+      const type = document.getElementById('form-item-type').value;
+      const title = document.getElementById('form-title').value.trim();
+      const url = document.getElementById('form-url').value.trim();
+      const account = document.getElementById('form-account').value.trim();
+      const password = document.getElementById('form-password').value.trim();
+      const textBody = document.getElementById('form-content').value.trim();
+      const tag = document.getElementById('form-tag').value.trim() || (type === 'password' ? '帳密' : '生活');
+      const pinned = document.getElementById('form-pinned').checked;
+
+      const payload = {
+        type,
+        title,
+        tag,
+        pinned,
+        url,
+        source: url ? detectSourceName(url) : '',
+        account,
+        password,
+        note: type === 'note' ? '' : textBody,
+        content: type === 'note' ? textBody : '',
+        images: [...state.modalImages]
+      };
+
+      let savedItem;
+      if (editId) {
+        const idx = state.items.findIndex(i => i.id === editId);
+        if (idx !== -1) {
+          state.items[idx] = { ...state.items[idx], ...payload };
+          savedItem = state.items[idx];
+          showToast('已更新並儲存資料');
+        }
+      } else {
+        const minOrder = state.items.reduce((min, it) => Math.min(min, it.order ?? 0), 0) - 1;
+        savedItem = {
+          id: 'item-' + Date.now(),
+          createdAt: getCurrentTimeStr(),
+          order: minOrder,
+          ...payload
+        };
+        state.items.unshift(savedItem);
+        showToast('已新增並儲存資料');
+      }
+
+      closeModal('entry-modal');
+      renderAll();
+      if (savedItem) {
+        await persistItem(savedItem);
+      }
+    }
+
+    // ==================== 卡片操作 ====================
+    async function togglePin(id) {
+      const item = state.items.find(i => i.id === id);
+      if (!item) return;
+      item.pinned = !item.pinned;
+      renderFeed();
+      await persistItem(item);
+      showToast(item.pinned ? '已置頂該項目' : '已取消置頂');
+    }
+
+    function togglePasswordVisibility(id) {
+      if (state.revealedPasswords.has(id)) {
+        state.revealedPasswords.delete(id);
+      } else {
+        state.revealedPasswords.add(id);
+      }
+      renderFeed();
+    }
+
+    function confirmDelete(id) {
+      const btn = document.getElementById('confirm-delete-btn');
+      btn.onclick = async () => {
+        state.items = state.items.filter(i => i.id !== id);
+        closeModal('confirm-modal');
+        renderAll();
+        await removeItemFromStorage(id);
+        showToast('已刪除資料');
+      };
+      document.getElementById('confirm-modal').classList.remove('hidden');
+    }
+
+    // ==================== 燈箱相片檢視器 ====================
+    function openLightbox(itemId, startIndex = 0) {
+      const item = state.items.find(i => i.id === itemId);
+      if (!item || !item.images || item.images.length === 0) return;
+
+      state.lightbox = {
+        images: item.images,
+        index: startIndex,
+        title: item.title,
+        note: item.note || item.content || ''
+      };
+      updateLightboxUI();
+      document.getElementById('lightbox-modal').classList.remove('hidden');
+    }
+
+    function updateLightboxUI() {
+      const { images, index, title, note } = state.lightbox;
+      document.getElementById('lightbox-img').src = images[index];
+      document.getElementById('lightbox-title').textContent = title;
+      document.getElementById('lightbox-counter').textContent = `${index + 1} / ${images.length}`;
+      document.getElementById('lightbox-note').textContent = note;
+
+      document.getElementById('lightbox-prev').classList.toggle('hidden', images.length <= 1);
+      document.getElementById('lightbox-next').classList.toggle('hidden', images.length <= 1);
+    }
+
+    function navigateLightbox(step) {
+      const total = state.lightbox.images.length;
+      if (total <= 1) return;
+      state.lightbox.index = (state.lightbox.index + step + total) % total;
+      updateLightboxUI();
+    }
+
+    function closeLightbox() {
+      document.getElementById('lightbox-modal').classList.add('hidden');
+    }
+
+    // ==================== 匯出 / 備份功能 ====================
+    function openBackupModal() {
+      document.getElementById('backup-modal').classList.remove('hidden');
+    }
+
+    function copyAllAsText() {
+      const lines = [
+        `【${state.workspaceTitle}】匯出備份`,
+        `置頂公告：${state.announcement.text}`,
+        '==============================',
+        ...state.items.map((item, idx) => {
+          let detail = '';
+          if (item.type === 'link') detail = `網址：${item.url}\n備註：${item.note || '無'}`;
+          if (item.type === 'album') detail = `相簿照片數：${(item.images || []).length} 張\n說明：${item.note || '無'}`;
+          if (item.type === 'note') detail = `內容：\n${item.content || ''}`;
+          if (item.type === 'password') detail = `帳號：${item.account}\n密碼：${item.password}\n備註：${item.note || '無'}`;
+          return `${idx + 1}. [${item.tag}] ${item.title}\n${detail}`;
+        })
+      ];
+      copyText(lines.join('\n\n'), '已複製全部資料文字總表！');
+      closeModal('backup-modal');
+    }
+
+    function downloadJsonBackup() {
+      const data = {
+        workspaceTitle: state.workspaceTitle,
+        announcement: state.announcement,
+        items: state.items,
+        exportedAt: new Date().toISOString()
+      };
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${state.workspaceTitle}_備份_${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('已下載備份檔案');
+      closeModal('backup-modal');
+    }
+
+    function importJsonBackup(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (Array.isArray(parsed.items)) {
+            state.items = parsed.items;
+            if (parsed.workspaceTitle) {
+              state.workspaceTitle = parsed.workspaceTitle;
+              document.getElementById('workspace-title').textContent = parsed.workspaceTitle;
+            }
+            if (parsed.announcement?.text) {
+              state.announcement.text = parsed.announcement.text;
+              updateAnnouncementUI();
+            }
+            renderAll();
+            await persistSettings();
+            for (const item of state.items) {
+              await persistItem(item);
+            }
+            showToast('成功還原並同步備份資料！');
+            closeModal('backup-modal');
+          } else {
+            showToast('備份檔格式不正確');
+          }
+        } catch {
+          showToast('無法讀取該檔案');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    // ==================== 工具函式 ====================
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+    }
+
+    function copyText(text, successMessage = '已複製！') {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast(successMessage);
+      } catch {
+        showToast('複製失敗，請手動選取');
+      }
+      document.body.removeChild(textarea);
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      toast.classList.remove('opacity-0', '-translate-y-2');
+      toast.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove('opacity-100', 'translate-y-0');
+        toast.classList.add('opacity-0', '-translate-y-2');
+      }, 2200);
+    }
+
+    function detectSourceName(url) {
+      const lower = url.toLowerCase();
+      if (lower.includes('threads.com') || lower.includes('threads.net')) return 'Threads';
+      if (lower.includes('facebook.com') || lower.includes('fb.com')) return 'Facebook';
+      if (lower.includes('instagram.com')) return 'Instagram';
+      if (lower.includes('youtube.com') || lower.includes('youtu.be')) return 'YouTube';
+      if (lower.includes('line.me')) return 'LINE';
+      return extractDomain(url);
+    }
+
+    function extractDomain(url) {
+      try {
+        return new URL(url).hostname.replace(/^www\./, '');
+      } catch {
+        return '網頁連結';
+      }
+    }
+
+    function getCurrentTimeStr() {
+      const now = new Date();
+      const m = now.getMonth() + 1;
+      const d = now.getDate();
+      const hh = String(now.getHours()).padStart(2, '0');
+      const mm = String(now.getMinutes()).padStart(2, '0');
+      return `${m}/${d} ${hh}:${mm}`;
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function escapeJs(str) {
+      return String(str || '')
+        .replace(/\\/g, '\\\\')
+        .replace(/'/g, "\\'")
+        .replace(/\n/g, '\\n');
+    }
+
+    // ==================== 啟動應用程式 ====================
+    async function init() {
+      generateIosAppIcon();
+      updateAnnouncementUI();
+      await initStorage();
+    }
+
+    Object.assign(window, {
+      switchTab,
+      selectTag,
+      toggleSearchBar,
+      handleSearch,
+      clearSearch,
+      toggleAnnouncementCollapse,
+      openAnnouncementModal,
+      saveAnnouncement,
+      openTitleModal,
+      saveWorkspaceTitle,
+      expandQuickBar,
+      autoResizeTextarea,
+      handleQuickFiles,
+      removeQuickImage,
+      submitQuickEntry,
+      openCreateModal,
+      openEditModal,
+      setModalType,
+      handleModalFiles,
+      removeModalImage,
+      generateStrongPassword,
+      saveEntryForm,
+      togglePin,
+      togglePasswordVisibility,
+      confirmDelete,
+      openLightbox,
+      navigateLightbox,
+      closeLightbox,
+      openBackupModal,
+      copyAllAsText,
+      downloadJsonBackup,
+      importJsonBackup,
+      openIosIconModal,
+      downloadIosIcon,
+      closeModal,
+      copyText
+    });
+
+    if (document.readyState === 'loading') {
+      window.addEventListener('DOMContentLoaded', init);
+    } else {
+      init();
+    }
+  </script>
+</body>
+</html>
