@@ -3,7 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>個人隨身知識與帳密管理庫</title>
+  <title>KYH小天地</title>
+  <!-- iOS Web App 主畫面設定與桌面圖示 -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="隨身筆記庫" />
+  <meta name="theme-color" content="#2E5C8A" />
+  <link id="apple-touch-icon" rel="apple-touch-icon" sizes="180x180" href="" />
+  <link id="favicon-icon" rel="icon" type="image/png" href="" />
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Google Fonts: Inter & Noto Sans TC -->
@@ -67,20 +74,24 @@
             <button onclick="openTitleModal()" title="修改筆記本名稱" class="p-1 text-slate-400 hover:text-slate-600 rounded-lg transition">
               <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
             </button>
+            <span id="sync-badge" class="text-[10px] font-medium px-1.5 py-0.5 rounded-md bg-emerald-50 text-emerald-700 shrink-0">載入中</span>
           </div>
           <p class="text-[11px] text-slate-400 truncate" id="stats-subtitle">網址 · 相簿 · 記事 · 帳密一站整理</p>
         </div>
       </div>
 
       <!-- 右側功能按鈕 -->
-      <div class="flex items-center gap-1.5 shrink-0">
-        <button onclick="toggleSearchBar()" id="search-toggle-btn" title="搜尋關鍵字" class="p-2.5 rounded-xl text-slate-600 hover:bg-slate-100 active:bg-slate-200 transition">
+      <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
+        <button onclick="toggleSearchBar()" id="search-toggle-btn" title="搜尋關鍵字" class="p-2 rounded-xl text-slate-600 hover:bg-slate-100 active:bg-slate-200 transition">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
         </button>
-        <button onclick="openBackupModal()" title="匯出與備份" class="p-2.5 rounded-xl text-slate-600 hover:bg-slate-100 active:bg-slate-200 transition">
+        <button onclick="openIosIconModal()" title="iOS 桌面圖示" class="p-2 rounded-xl text-slate-600 hover:bg-slate-100 active:bg-slate-200 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+        </button>
+        <button onclick="openBackupModal()" title="匯出與備份" class="p-2 rounded-xl text-slate-600 hover:bg-slate-100 active:bg-slate-200 transition">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
         </button>
-        <button onclick="openCreateModal('link')" class="ml-1 bg-[#2E5C8A] hover:bg-[#24496E] active:scale-95 text-white text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-xl shadow-sm flex items-center gap-1.5 transition">
+        <button onclick="openCreateModal('link')" class="ml-0.5 bg-[#2E5C8A] hover:bg-[#24496E] active:scale-95 text-white text-xs sm:text-sm font-semibold px-3 py-2 rounded-xl shadow-sm flex items-center gap-1 transition">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
           <span>新增</span>
         </button>
@@ -413,7 +424,152 @@
     </div>
   </div>
 
-  <script>
+  <!-- 8. iOS 桌面圖示預覽與設定 Modal -->
+  <div id="ios-icon-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-sm rounded-3xl shadow-2xl p-5 space-y-4 animate-card text-center">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-base text-slate-800">📱 iOS 手機桌面專屬圖示</h3>
+        <button onclick="closeModal('ios-icon-modal')" class="p-1 text-slate-400 hover:text-slate-600 rounded-lg">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- 模擬 iPhone 桌面圖示外觀 -->
+      <div class="bg-slate-100 rounded-2xl py-5 px-4 flex flex-col items-center justify-center">
+        <img id="ios-icon-preview" src="" alt="iOS 桌面圖示預覽" class="w-20 h-20 rounded-[22%] shadow-lg border border-black/5" />
+        <span class="mt-2 text-xs font-medium text-slate-700">隨身筆記庫</span>
+      </div>
+
+      <div class="text-left bg-blue-50/70 border border-blue-100 rounded-2xl p-3.5 text-xs text-slate-600 space-y-1.5 leading-relaxed">
+        <p class="font-bold text-[#2E5C8A]">iPhone 加入主畫面步驟：</p>
+        <p>1. 請使用 <b>Safari 瀏覽器</b> 開啟此網頁。</p>
+        <p>2. 點擊底部中間的 <b>「分享」</b> 按鈕（方框向上箭頭）。</p>
+        <p>3. 往下滑選擇 <b>「加入主畫面」</b>，即可看到此圖示。</p>
+      </div>
+
+      <div class="flex gap-2">
+        <button onclick="downloadIosIcon()" class="flex-1 py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-semibold transition">
+          ⬇️ 下載 PNG 圖檔
+        </button>
+        <button onclick="closeModal('ios-icon-modal')" class="flex-1 py-2.5 px-3 rounded-xl bg-[#2E5C8A] text-white text-xs sm:text-sm font-semibold transition">
+          完成
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, getDoc, setDoc, deleteDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // ==================== 預設範例資料（僅在初次開啟且無紀錄時建立） ====================
+    const DEFAULT_ITEMS = [
+      {
+        id: 'item-1',
+        type: 'link',
+        title: '電視 AI 介面清爽化設定分享',
+        url: 'https://www.threads.com/share/BAbAeSJJKz',
+        source: 'Threads',
+        tag: '3C科技',
+        note: '將電視主畫面改成清爽版的方法與推薦設定',
+        pinned: false,
+        order: 1,
+        createdAt: '昨天 15:01'
+      },
+      {
+        id: 'item-2',
+        type: 'link',
+        title: '家常秘製滷肉做法食譜',
+        url: 'https://www.threads.com/share/_i6YxHVQo/',
+        source: 'Threads',
+        tag: '食譜',
+        note: '食材比例與慢火燉煮秘訣',
+        pinned: false,
+        order: 2,
+        createdAt: '8/6 19:54'
+      },
+      {
+        id: 'item-3',
+        type: 'link',
+        title: '日常臉部保濕與修護保養重點',
+        url: 'https://www.threads.com/@chenhao.fficial',
+        source: 'Threads',
+        tag: '保養',
+        note: '換季皮膚穩定保養順序參考',
+        pinned: false,
+        order: 3,
+        createdAt: '8/5 11:00'
+      },
+      {
+        id: 'item-4',
+        type: 'album',
+        title: '定期追蹤檢查紀錄表',
+        tag: '醫療',
+        note: '歷次超音波與位置大小對照圖（點擊圖片可放大檢視細節）',
+        images: [
+          'https://placehold.co/640x420/E2E8F0/1E293B?text=檢查位置與大小數據對照表',
+          'https://placehold.co/640x420/DBEAFE/1E3A8A?text=左右側追蹤分布示意圖'
+        ],
+        pinned: true,
+        order: 4,
+        createdAt: '2025/08/18'
+      },
+      {
+        id: 'item-5',
+        type: 'album',
+        title: '家人保單與理賠額度一覽',
+        tag: '保險',
+        note: '第一次確診：225,000｜住院一天：5,400｜手術：45,000｜門診：1,500｜放療：1,500｜化療：2,400（有問題打客服專線查詢）',
+        images: [
+          'https://placehold.co/640x420/DCFCE7/14532D?text=保單契約內容一覽表（主約/附約）',
+          'https://placehold.co/640x420/FEF3C7/78350F?text=理賠金額試算與客服備註'
+        ],
+        pinned: false,
+        order: 5,
+        createdAt: '2025/08/12'
+      },
+      {
+        id: 'item-6',
+        type: 'note',
+        title: '病友社團治療與用藥經驗筆記',
+        tag: '醫療',
+        content: '整理社團前輩分享的各階段治療與休養重點：\n1. 定期追蹤關鍵指數變化，與醫師討論用藥與休息節奏。\n2. 記錄每次回診要詢問的問題清單與身體反應。\n3. 保持日常體力與營養攝取，若出現不適及早回診評估。',
+        images: [
+          'https://placehold.co/640x360/F1F5F9/334155?text=社團經驗對話截圖備份'
+        ],
+        pinned: false,
+        order: 6,
+        createdAt: '2025/08/18 09:19'
+      },
+      {
+        id: 'item-7',
+        type: 'password',
+        title: '健保快易通 / 健康存摺',
+        tag: '帳密',
+        account: 'A123456789',
+        password: 'HealthPass#2026',
+        url: 'https://myhealthbank.nhi.gov.tw/',
+        note: '查詢檢驗報告、影像與門診用藥紀錄',
+        pinned: false,
+        order: 7,
+        createdAt: '2025/07/20'
+      },
+      {
+        id: 'item-8',
+        type: 'password',
+        title: '人壽保險網路會員中心',
+        tag: '帳密',
+        account: 'family_care88',
+        password: 'InsureSafe@998',
+        url: '',
+        note: '線上查詢保單明細與理賠申請進度',
+        pinned: false,
+        order: 8,
+        createdAt: '2025/07/15'
+      }
+    ];
+
     // ==================== 應用程式狀態管理 ====================
     const state = {
       workspaceTitle: 'KYH 個人隨身庫',
@@ -424,112 +580,382 @@
       activeTab: 'all', // 'all' | 'link' | 'album' | 'note' | 'password'
       searchQuery: '',
       selectedTag: '全部',
-      revealedPasswords: new Set(), // 記錄目前展開明文的密碼 ID
-      quickImages: [], // 底部快速輸入暫存圖片
-      modalImages: [], // 表單視窗暫存圖片
+      revealedPasswords: new Set(),
+      quickImages: [],
+      modalImages: [],
+      iosIconDataUrl: '',
       lightbox: {
         images: [],
         index: 0,
         title: '',
         note: ''
       },
-      // 預設範例資料（示範網址收藏、相簿集、長文記事、帳密庫的實際呈現效果）
-      items: [
-        {
-          id: 'item-1',
-          type: 'link',
-          title: '電視 AI 介面清爽化設定分享',
-          url: 'https://www.threads.com/share/BAbAeSJJKz',
-          source: 'Threads',
-          tag: '3C科技',
-          note: '將電視主畫面改成清爽版的方法與推薦設定',
-          pinned: false,
-          createdAt: '昨天 15:01'
-        },
-        {
-          id: 'item-2',
-          type: 'link',
-          title: '家常秘製滷肉做法食譜',
-          url: 'https://www.threads.com/share/_i6YxHVQo/',
-          source: 'Threads',
-          tag: '食譜',
-          note: '食材比例與慢火燉煮秘訣',
-          pinned: false,
-          createdAt: '8/6 19:54'
-        },
-        {
-          id: 'item-3',
-          type: 'link',
-          title: '日常臉部保濕與修護保養重點',
-          url: 'https://www.threads.com/@chenhao.fficial',
-          source: 'Threads',
-          tag: '保養',
-          note: '換季皮膚穩定保養順序參考',
-          pinned: false,
-          createdAt: '8/5 11:00'
-        },
-        {
-          id: 'item-4',
-          type: 'album',
-          title: '定期追蹤檢查紀錄表',
-          tag: '醫療',
-          note: '歷次超音波與位置大小對照圖（點擊圖片可放大檢視細節）',
-          images: [
-            'https://placehold.co/640x420/E2E8F0/1E293B?text=檢查位置與大小數據對照表',
-            'https://placehold.co/640x420/DBEAFE/1E3A8A?text=左右側追蹤分布示意圖'
-          ],
-          pinned: true,
-          createdAt: '2025/08/18'
-        },
-        {
-          id: 'item-5',
-          type: 'album',
-          title: '家人保單與理賠額度一覽',
-          tag: '保險',
-          note: '第一次確診：225,000｜住院一天：5,400｜手術：45,000｜門診：1,500｜放療：1,500｜化療：2,400（有問題打客服專線查詢）',
-          images: [
-            'https://placehold.co/640x420/DCFCE7/14532D?text=保單契約內容一覽表（主約/附約）',
-            'https://placehold.co/640x420/FEF3C7/78350F?text=理賠金額試算與客服備註'
-          ],
-          pinned: false,
-          createdAt: '2025/08/12'
-        },
-        {
-          id: 'item-6',
-          type: 'note',
-          title: '病友社團治療與用藥經驗筆記',
-          tag: '醫療',
-          content: '整理社團前輩分享的各階段治療與休養重點：\n1. 定期追蹤關鍵指數變化，與醫師討論用藥與休息節奏。\n2. 記錄每次回診要詢問的問題清單與身體反應。\n3. 保持日常體力與營養攝取，若出現不適及早回診評估。',
-          images: [
-            'https://placehold.co/640x360/F1F5F9/334155?text=社團經驗對話截圖備份'
-          ],
-          pinned: false,
-          createdAt: '2025/08/18 09:19'
-        },
-        {
-          id: 'item-7',
-          type: 'password',
-          title: '健保快易通 / 健康存摺',
-          tag: '帳密',
-          account: 'A123456789',
-          password: 'HealthPass#2026',
-          url: 'https://myhealthbank.nhi.gov.tw/',
-          note: '查詢檢驗報告、影像與門診用藥紀錄',
-          pinned: false,
-          createdAt: '2025/07/20'
-        },
-        {
-          id: 'item-8',
-          type: 'password',
-          title: '人壽保險網路會員中心',
-          tag: '帳密',
-          account: 'family_care88',
-          password: 'InsureSafe@998',
-          url: '',
-          note: '線上查詢保單明細與理賠申請進度',
-          pinned: false,
-          createdAt: '2025/07/15'
+      items: []
+    };
+
+    // ==================== 持久化儲存引擎（Firestore + IndexedDB 離線雙備份） ====================
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+    const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
+    let db = null;
+    let auth = null;
+    let currentUser = null;
+
+    function setSyncStatus(text, isReady = true) {
+      const badge = document.getElementById('sync-badge');
+      if (!badge) return;
+      badge.textContent = text;
+      badge.className = isReady
+        ? 'text-[10px] font-medium px-1.5 py-0.5 rounded-md bg-emerald-50 text-emerald-700 shrink-0'
+        : 'text-[10px] font-medium px-1.5 py-0.5 rounded-md bg-amber-50 text-amber-700 shrink-0';
+    }
+
+    // IndexedDB 本地備份（確保獨立開啟或離線時也能保留紀錄）
+    function openLocalDb() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open('PersonalMemoVaultDB', 1);
+        req.onupgradeneeded = (e) => {
+          const idb = e.target.result;
+          if (!idb.objectStoreNames.contains('vault')) {
+            idb.createObjectStore('vault');
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function saveLocalSnapshot() {
+      try {
+        const idb = await openLocalDb();
+        const tx = idb.transaction('vault', 'readwrite');
+        tx.objectStore('vault').put({
+          workspaceTitle: state.workspaceTitle,
+          announcement: state.announcement,
+          items: state.items
+        }, 'snapshot');
+      } catch (err) {
+        console.warn('Local snapshot save skipped:', err);
+      }
+    }
+
+    async function loadLocalSnapshot() {
+      try {
+        const idb = await openLocalDb();
+        return await new Promise((resolve) => {
+          const tx = idb.transaction('vault', 'readonly');
+          const req = tx.objectStore('vault').get('snapshot');
+          req.onsuccess = () => resolve(req.result || null);
+          req.onerror = () => resolve(null);
+        });
+      } catch {
+        return null;
+      }
+    }
+
+    // 初始化儲存連線（遵循 Auth -> Strict Path -> Simple Query 規範）
+    async function initStorage() {
+      const localData = await loadLocalSnapshot();
+
+      if (firebaseConfig) {
+        try {
+          const app = initializeApp(firebaseConfig);
+          auth = getAuth(app);
+          db = getFirestore(app);
+
+          // RULE 3: 先完成身分驗證，再進行任何資料庫讀寫
+          if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+            await signInWithCustomToken(auth, __initial_auth_token);
+          } else {
+            await signInAnonymously(auth);
+          }
+          currentUser = auth.currentUser;
+          if (!currentUser) return;
+
+          // RULE 1: 使用嚴格規範路徑 /artifacts/{appId}/users/{userId}/{collectionName}
+          const settingsRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'memo_settings', 'workspace');
+          const itemsColRef = collection(db, 'artifacts', appId, 'users', currentUser.uid, 'memo_items');
+
+          // 檢查是否為首次啟用；若尚未初始化則寫入初始資料（或還原本地紀錄）
+          const settingsSnap = await getDoc(settingsRef);
+          if (!settingsSnap.exists()) {
+            const seedTitle = localData?.workspaceTitle || state.workspaceTitle;
+            const seedAnnouncement = localData?.announcement || state.announcement;
+            const seedItems = Array.isArray(localData?.items) ? localData.items : DEFAULT_ITEMS;
+
+            await setDoc(settingsRef, {
+              workspaceTitle: seedTitle,
+              announcement: seedAnnouncement,
+              initialized: true
+            });
+
+            for (const item of seedItems) {
+              await setDoc(doc(itemsColRef, item.id), item);
+            }
+          }
+
+          // 即時監聽設定變更
+          onSnapshot(settingsRef, (snap) => {
+            if (snap.exists()) {
+              const data = snap.data();
+              if (data.workspaceTitle) {
+                state.workspaceTitle = data.workspaceTitle;
+                document.getElementById('workspace-title').textContent = data.workspaceTitle;
+              }
+              if (data.announcement) {
+                state.announcement = { ...state.announcement, ...data.announcement };
+                updateAnnouncementUI();
+              }
+              saveLocalSnapshot();
+            }
+          }, (err) => {
+            console.error('Settings snapshot error:', err);
+          });
+
+          // RULE 2: 簡單查詢整份集合，於記憶體中排序與篩選
+          onSnapshot(itemsColRef, (snapshot) => {
+            const loaded = [];
+            snapshot.forEach((docSnap) => {
+              loaded.push({ id: docSnap.id, ...docSnap.data() });
+            });
+            // 依照 order 或建立時間排序（新建立的在前面）
+            loaded.sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+            state.items = loaded;
+            saveLocalSnapshot();
+            renderAll();
+            setSyncStatus('已自動儲存', true);
+          }, (err) => {
+            console.error('Items snapshot error:', err);
+            setSyncStatus('離線模式', false);
+          });
+
+          return;
+        } catch (err) {
+          console.error('Cloud init fallback to local:', err);
         }
+      }
+
+      // 獨立檔案環境（無外部設定時使用 IndexedDB 永久保存）
+      if (localData && Array.isArray(localData.items)) {
+        state.workspaceTitle = localData.workspaceTitle || state.workspaceTitle;
+        document.getElementById('workspace-title').textContent = state.workspaceTitle;
+        state.announcement = localData.announcement || state.announcement;
+        state.items = localData.items;
+      } else {
+        state.items = [...DEFAULT_ITEMS];
+        await saveLocalSnapshot();
+      }
+      updateAnnouncementUI();
+      renderAll();
+      setSyncStatus('已本機保存', true);
+    }
+
+    async function persistSettings() {
+      await saveLocalSnapshot();
+      if (!db || !currentUser) return;
+      setSyncStatus('儲存中...', false);
+      try {
+        const settingsRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'memo_settings', 'workspace');
+        await setDoc(settingsRef, {
+          workspaceTitle: state.workspaceTitle,
+          announcement: state.announcement,
+          initialized: true
+        }, { merge: true });
+        setSyncStatus('已自動儲存', true);
+      } catch (err) {
+        console.error('Save settings failed:', err);
+      }
+    }
+
+    async function persistItem(item) {
+      await saveLocalSnapshot();
+      if (!db || !currentUser) return;
+      setSyncStatus('儲存中...', false);
+      try {
+        const itemRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'memo_items', item.id);
+        await setDoc(itemRef, item);
+        setSyncStatus('已自動儲存', true);
+      } catch (err) {
+        console.error('Save item failed:', err);
+        showToast('照片過大，建議減少單次照片數量');
+      }
+    }
+
+    async function removeItemFromStorage(id) {
+      await saveLocalSnapshot();
+      if (!db || !currentUser) return;
+      setSyncStatus('儲存中...', false);
+      try {
+        const itemRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'memo_items', id);
+        await deleteDoc(itemRef);
+        setSyncStatus('已自動儲存', true);
+      } catch (err) {
+        console.error('Delete item failed:', err);
+      }
+    }
+
+    // ==================== iOS 桌面圖示繪製與注入 ====================
+    function generateIosAppIcon() {
+      const canvas = document.createElement('canvas');
+      canvas.width = 512;
+      canvas.height = 512;
+      const ctx = canvas.getContext('2d');
+
+      // 1. 不透明漸層底色（iOS 要求無透明背景，否則圓角會變黑）
+      const bgGrad = ctx.createLinearGradient(0, 0, 512, 512);
+      bgGrad.addColorStop(0, '#274E75');
+      bgGrad.addColorStop(0.55, '#35689B');
+      bgGrad.addColorStop(1, '#5089C2');
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, 512, 512);
+
+      // 柔和右上角光暈
+      const glow = ctx.createRadialGradient(410, 90, 10, 410, 90, 260);
+      glow.addColorStop(0, 'rgba(255, 255, 255, 0.22)');
+      glow.addColorStop(1, 'rgba(255, 255, 255, 0)');
+      ctx.fillStyle = glow;
+      ctx.fillRect(0, 0, 512, 512);
+
+      // 輔助繪製圓角矩形函式
+      function roundRect(x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.arcTo(x + w, y, x + w, y + h, r);
+        ctx.arcTo(x + w, y + h, x, y + h, r);
+        ctx.arcTo(x, y + h, x, y, r);
+        ctx.arcTo(x, y, x + w, y, r);
+        ctx.closePath();
+      }
+
+      // 2. 白色筆記本主體陰影與卡片
+      ctx.save();
+      ctx.shadowColor = 'rgba(15, 23, 42, 0.28)';
+      ctx.shadowBlur = 28;
+      ctx.shadowOffsetY = 14;
+      ctx.fillStyle = '#FFFFFF';
+      roundRect(118, 92, 264, 328, 44);
+      ctx.fill();
+      ctx.restore();
+
+      // 3. 暖金橘色書籤緞帶
+      ctx.fillStyle = '#F59E0B';
+      ctx.beginPath();
+      ctx.moveTo(306, 92);
+      ctx.lineTo(348, 92);
+      ctx.lineTo(348, 178);
+      ctx.lineTo(327, 160);
+      ctx.lineTo(306, 178);
+      ctx.closePath();
+      ctx.fill();
+
+      // 4. 筆記本橫線裝飾
+      ctx.fillStyle = '#CBD5E1';
+      roundRect(160, 168, 114, 18, 9);
+      ctx.fill();
+
+      ctx.fillStyle = '#E2E8F0';
+      roundRect(160, 214, 176, 18, 9);
+      ctx.fill();
+
+      roundRect(160, 260, 142, 18, 9);
+      ctx.fill();
+
+      // 5. 右下角翠綠安全鎖徽章（象徵帳密與重要資料保護）
+      ctx.save();
+      ctx.shadowColor = 'rgba(6, 199, 85, 0.35)';
+      ctx.shadowBlur = 18;
+      ctx.shadowOffsetY = 8;
+      ctx.fillStyle = '#06C755';
+      ctx.beginPath();
+      ctx.arc(364, 366, 68, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      // 徽章白色外框
+      ctx.strokeStyle = '#FFFFFF';
+      ctx.lineWidth = 8;
+      ctx.beginPath();
+      ctx.arc(364, 366, 68, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // 鎖頭鎖環
+      ctx.strokeStyle = '#FFFFFF';
+      ctx.lineWidth = 9;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.arc(364, 353, 17, Math.PI, 0, false);
+      ctx.lineTo(381, 365);
+      ctx.moveTo(347, 353);
+      ctx.lineTo(347, 365);
+      ctx.stroke();
+
+      // 鎖頭鎖身
+      ctx.fillStyle = '#FFFFFF';
+      roundRect(338, 362, 52, 40, 10);
+      ctx.fill();
+
+      // 鎖孔
+      ctx.fillStyle = '#06C755';
+      ctx.beginPath();
+      ctx.arc(364, 381, 5.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      const dataUrl = canvas.toDataURL('image/png');
+      state.iosIconDataUrl = dataUrl;
+
+      const appleLink = document.getElementById('apple-touch-icon');
+      const favLink = document.getElementById('favicon-icon');
+      const previewImg = document.getElementById('ios-icon-preview');
+      if (appleLink) appleLink.href = dataUrl;
+      if (favLink) favLink.href = dataUrl;
+      if (previewImg) previewImg.src = dataUrl;
+    }
+
+    function openIosIconModal() {
+      if (!state.iosIconDataUrl) generateIosAppIcon();
+      document.getElementById('ios-icon-modal').classList.remove('hidden');
+    }
+
+    function downloadIosIcon() {
+      if (!state.iosIconDataUrl) generateIosAppIcon();
+      const a = document.createElement('a');
+      a.href = state.iosIconDataUrl;
+      a.download = 'apple-touch-icon.png';
+      a.click();
+      showToast('已下載 iOS 圖示 (apple-touch-icon.png)');
+    }
+
+    // ==================== 圖片壓縮轉換（讓照片可永久保存於資料庫） ====================
+    function compressImageToDataUrl(file, maxWidth = 800, quality = 0.72) {
+      return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            let { width, height } = img;
+            if (width > maxWidth) {
+              height = Math.round((height * maxWidth) / width);
+              width = maxWidth;
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, width, height);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.onerror = () => resolve(e.target.result);
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    // ==================== 初始化與渲染 ====================
+    async function init() {
+      generateIosAppIcon();
+      updateAnnouncementUI();
+      await initStorage();
+    }
       ]
     };
 
@@ -859,13 +1285,12 @@
     function openAnnouncementModal() {
       document.getElementById('announcement-input').value = state.announcement.text;
       document.getElementById('announcement-modal').classList.remove('hidden');
-    }
-
-    function saveAnnouncement() {
+    async function saveAnnouncement() {
       const val = document.getElementById('announcement-input').value.trim();
       if (val) {
         state.announcement.text = val;
         updateAnnouncementUI();
+        await persistSettings();
         showToast('已更新置頂公告');
       }
       closeModal('announcement-modal');
@@ -876,11 +1301,12 @@
       document.getElementById('title-modal').classList.remove('hidden');
     }
 
-    function saveWorkspaceTitle() {
+    async function saveWorkspaceTitle() {
       const val = document.getElementById('workspace-title-input').value.trim();
       if (val) {
         state.workspaceTitle = val;
         document.getElementById('workspace-title').textContent = val;
+        await persistSettings();
         showToast('已更新名稱');
       }
       closeModal('title-modal');
@@ -896,25 +1322,99 @@
       el.style.height = Math.min(el.scrollHeight, 96) + 'px';
     }
 
-    function handleQuickFiles(event) {
+    async function handleQuickFiles(event) {
       const files = Array.from(event.target.files || []);
       if (!files.length) return;
       expandQuickBar();
-      files.forEach(file => {
-        const url = URL.createObjectURL(file);
-        state.quickImages.push(url);
-      });
+      for (const file of files) {
+        const compressed = await compressImageToDataUrl(file);
+        state.quickImages.push(compressed);
+      }
       renderQuickImagePreview();
       event.target.value = '';
     }
+    async function submitQuickEntry() {
+      const mainInput = document.getElementById('quick-main-input');
+      const noteInput = document.getElementById('quick-note-input');
+      const tagSelect = document.getElementById('quick-tag-select');
 
-    function renderQuickImagePreview() {
-      const box = document.getElementById('quick-image-preview');
-      if (state.quickImages.length === 0) {
-        box.classList.add('hidden');
-        box.innerHTML = '';
+      const rawText = mainInput.value.trim();
+      const customNote = noteInput.value.trim();
+      const tag = tagSelect.value || '生活';
+      const images = [...state.quickImages];
+
+      if (!rawText && images.length === 0) {
+        showToast('請輸入網址、文字或選擇照片');
         return;
       }
+
+      const nowStr = getCurrentTimeStr();
+      const minOrder = state.items.reduce((min, it) => Math.min(min, it.order ?? 0), 0) - 1;
+      const urlMatch = rawText.match(/(https?:\/\/[^\s]+)/i);
+
+      let newItem;
+      if (urlMatch) {
+        // 自動辨識為「網址收藏」
+        const extractedUrl = urlMatch[1];
+        const remainingText = rawText.replace(extractedUrl, '').trim();
+        const title = customNote || remainingText || `${detectSourceName(extractedUrl)} 收藏連結`;
+        newItem = {
+          id: 'item-' + Date.now(),
+          type: 'link',
+          title,
+          url: extractedUrl,
+          source: detectSourceName(extractedUrl),
+          tag,
+          note: remainingText && customNote ? remainingText : '',
+          pinned: false,
+          order: minOrder,
+          createdAt: nowStr
+        };
+      } else if (images.length > 0 && rawText.length < 40) {
+        // 自動辨識為「相簿照片」
+        newItem = {
+          id: 'item-' + Date.now(),
+          type: 'album',
+          title: customNote || rawText || '隨手照片紀錄',
+          tag,
+          note: customNote && rawText ? rawText : '',
+          images,
+          pinned: false,
+          order: minOrder,
+          createdAt: nowStr
+        };
+      } else {
+        // 自動辨識為「記事文章」
+        const lines = rawText.split('\n');
+        const title = customNote || (lines[0].length > 24 ? lines[0].slice(0, 24) + '...' : lines[0]) || '隨手記事';
+        newItem = {
+          id: 'item-' + Date.now(),
+          type: 'note',
+          title,
+          tag,
+          content: rawText,
+          images,
+          pinned: false,
+          order: minOrder,
+          createdAt: nowStr
+        };
+      }
+
+      state.items.unshift(newItem);
+
+      // 重置底部輸入列
+      mainInput.value = '';
+      mainInput.style.height = 'auto';
+      noteInput.value = '';
+      state.quickImages = [];
+      renderQuickImagePreview();
+      document.getElementById('quick-meta-bar').classList.add('hidden');
+
+      renderAll();
+      document.getElementById('feed-container').scrollTo({ top: 0, behavior: 'smooth' });
+      await persistItem(newItem);
+      showToast('已永久儲存至隨身庫！');
+    }
       box.classList.remove('hidden');
       box.innerHTML = state.quickImages.map((src, idx) => `
         <div class="relative shrink-0">
@@ -1101,12 +1601,12 @@
         }
       }
     }
-
-    function handleModalFiles(event) {
+    async function handleModalFiles(event) {
       const files = Array.from(event.target.files || []);
-      files.forEach(file => {
-        state.modalImages.push(URL.createObjectURL(file));
-      });
+      for (const file of files) {
+        const compressed = await compressImageToDataUrl(file);
+        state.modalImages.push(compressed);
+      }
       renderModalImages();
       event.target.value = '';
     }
@@ -1130,17 +1630,7 @@
       renderModalImages();
     }
 
-    function generateStrongPassword() {
-      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789@#$%';
-      let pass = '';
-      for (let i = 0; i < 12; i++) {
-        pass += chars.charAt(Math.floor(Math.random() * chars.length));
-      }
-      document.getElementById('form-password').value = pass;
-      showToast('已產生高強度密碼');
-    }
-
-    function saveEntryForm(event) {
+    async function saveEntryForm(event) {
       event.preventDefault();
       const editId = document.getElementById('edit-item-id').value;
       const type = document.getElementById('form-item-type').value;
@@ -1166,31 +1656,40 @@
         images: [...state.modalImages]
       };
 
+      let savedItem;
       if (editId) {
         const idx = state.items.findIndex(i => i.id === editId);
         if (idx !== -1) {
           state.items[idx] = { ...state.items[idx], ...payload };
-          showToast('已更新資料');
+          savedItem = state.items[idx];
+          showToast('已更新並儲存資料');
         }
       } else {
-        state.items.unshift({
+        const minOrder = state.items.reduce((min, it) => Math.min(min, it.order ?? 0), 0) - 1;
+        savedItem = {
           id: 'item-' + Date.now(),
           createdAt: getCurrentTimeStr(),
+          order: minOrder,
           ...payload
-        });
-        showToast('已新增資料');
+        };
+        state.items.unshift(savedItem);
+        showToast('已新增並儲存資料');
       }
 
       closeModal('entry-modal');
       renderAll();
+      if (savedItem) {
+        await persistItem(savedItem);
+      }
     }
 
     // ==================== 卡片操作（置頂、刪除、帳密顯示） ====================
-    function togglePin(id) {
+    async function togglePin(id) {
       const item = state.items.find(i => i.id === id);
       if (!item) return;
       item.pinned = !item.pinned;
       renderFeed();
+      await persistItem(item);
       showToast(item.pinned ? '已置頂該項目' : '已取消置頂');
     }
 
@@ -1205,10 +1704,11 @@
 
     function confirmDelete(id) {
       const btn = document.getElementById('confirm-delete-btn');
-      btn.onclick = () => {
+      btn.onclick = async () => {
         state.items = state.items.filter(i => i.id !== id);
         closeModal('confirm-modal');
         renderAll();
+        await removeItemFromStorage(id);
         showToast('已刪除資料');
       };
       document.getElementById('confirm-modal').classList.remove('hidden');
@@ -1296,7 +1796,7 @@
       const file = event.target.files?.[0];
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = (e) => {
+      reader.onload = async (e) => {
         try {
           const parsed = JSON.parse(e.target.result);
           if (Array.isArray(parsed.items)) {
@@ -1310,7 +1810,11 @@
               updateAnnouncementUI();
             }
             renderAll();
-            showToast('成功還原備份資料！');
+            await persistSettings();
+            for (const item of state.items) {
+              await persistItem(item);
+            }
+            showToast('成功還原並同步備份資料！');
             closeModal('backup-modal');
           } else {
             showToast('備份檔格式不正確');
@@ -1400,8 +1904,52 @@
         .replace(/\n/g, '\\n');
     }
 
+    // 註冊全域函式供 HTML 事件呼叫
+    Object.assign(window, {
+      switchTab,
+      selectTag,
+      toggleSearchBar,
+      handleSearch,
+      clearSearch,
+      toggleAnnouncementCollapse,
+      openAnnouncementModal,
+      saveAnnouncement,
+      openTitleModal,
+      saveWorkspaceTitle,
+      expandQuickBar,
+      autoResizeTextarea,
+      handleQuickFiles,
+      removeQuickImage,
+      submitQuickEntry,
+      openCreateModal,
+      openEditModal,
+      setModalType,
+      handleModalFiles,
+      removeModalImage,
+      generateStrongPassword,
+      saveEntryForm,
+      togglePin,
+      togglePasswordVisibility,
+      confirmDelete,
+      openLightbox,
+      navigateLightbox,
+      closeLightbox,
+      openBackupModal,
+      copyAllAsText,
+      downloadJsonBackup,
+      importJsonBackup,
+      openIosIconModal,
+      downloadIosIcon,
+      closeModal,
+      copyText
+    });
+
     // 啟動應用程式
-    window.addEventListener('DOMContentLoaded', init);
+    if (document.readyState === 'loading') {
+      window.addEventListener('DOMContentLoaded', init);
+    } else {
+      init();
+    }
   </script>
 </body>
 </html>
